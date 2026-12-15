@@ -1,0 +1,128 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Core\Env;
+use Core\Migrator;
+
+if (PHP_SAPI !== 'cli') {
+    fwrite(STDERR, "This script must run from the CLI.\n");
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+require $root . '/vendor/autoload.php';
+
+$args = $argv;
+array_shift($args);
+
+$command = $args[0] ?? 'status';
+if (!in_array($command, ['up', 'status', 'fresh'], true)) {
+    fwrite(STDERR, "Usage: php bin/migrate [up|status|fresh] [--env=test|local] [--user=USERNAME]\n");
+    exit(2);
+}
+
+$envName = 'local';
+$cliUser = null;
+$askPassword = false;
+
+foreach (array_slice($args, 1) as $arg) {
+    if (str_starts_with($arg, '--env=')) {
+        $envName = substr($arg, 6);
+    } elseif (str_starts_with($arg, '--user=')) {
+        $cliUser = substr($arg, 7);
+    } elseif ($arg === '--ask-password') {
+        $askPassword = true;
+    }
+}
+
+$isTest = in_array($envName, ['test', 'testing'], true);
+if ($isTest) {
+    putenv('APP_ENV=testing');
+    $_ENV['APP_ENV'] = 'testing';
+    if (is_file($root . '/.env.testing')) {
+        Env::load($root . '/.env.testing', true);
+    } else {
+        Env::load($root . '/.env');
+    }
+} else {
+    Env::load($root . '/.env');
+}
+
+$dbConfig = require $root . '/config/database.php';
+$host = $dbConfig['host'];
+$port = (int) $dbConfig['port'];
+$dbName = $isTest ? $dbConfig['test_database'] : $dbConfig['database'];
+$charset = $dbConfig['charset'] ?? 'utf8mb4';
+$collation = $dbConfig['collation'] ?? 'utf8mb4_unicode_ci';
+
+$username = $cliUser ?? (string) (Env::get('DB_MIGRATION_USER') ?: $dbConfig['username']);
+$password = (string) (Env::get('DB_MIGRATION_PASSWORD') ?: $dbConfig['password']);
+
+if ($askPassword) {
+    fwrite(STDOUT, "DB Password for {$username}: ");
+    $password = rtrim((string) fgets(STDIN), "\r\n");
+}
+
+if ($command === 'fresh' && (!$isTest || !Migrator::isTestDatabaseName($dbName))) {
+    fwrite(STDERR, "Refusing 'fresh': allowed ONLY with --env=test on a test database.\n");
+    exit(1);
+}
+
+try {
+    if ($isTest) {
+        $serverDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $host, $port, $charset);
+        $serverPdo = new PDO($serverDsn, $username, $password, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+        $safeDb = str_replace('`', '', $dbName);
+        $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET {$charset} COLLATE {$collation}");
+    }
+
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $dbName, $charset);
+    $pdo = new PDO($dsn, $username, $password, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    $pdo->exec("SET NAMES '{$charset}' COLLATE '{$collation}'");
+    $pdo->exec("SET time_zone = '+00:00'");
+
+    $migrator = new Migrator($pdo, $root . '/database/migrations', $dbName);
+
+    if ($command === 'status') {
+        $rows = $migrator->status();
+        if ($rows === []) {
+            fwrite(STDOUT, "No migration files found.\n");
+            exit(0);
+        }
+        foreach ($rows as $row) {
+            $state = $row['ran'] ? sprintf('RAN (batch %d @ %s UTC)', $row['batch'], $row['ran_at']) : 'PENDING';
+            fwrite(STDOUT, sprintf("  %-50s %s\n", $row['name'], $state));
+        }
+        exit(0);
+    }
+
+    if ($command === 'fresh') {
+        $executed = $migrator->fresh($isTest);
+        fwrite(STDOUT, sprintf("Fresh test DB (%s) complete. Ran %d migration(s).\n", $dbName, count($executed)));
+        foreach ($executed as $name) {
+            fwrite(STDOUT, "  Migrated: {$name}\n");
+        }
+        exit(0);
+    }
+
+    $executed = $migrator->up();
+    if ($executed === []) {
+        fwrite(STDOUT, "Nothing to migrate.\n");
+    } else {
+        foreach ($executed as $name) {
+            fwrite(STDOUT, "  Migrated: {$name}\n");
+        }
+    }
+    exit(0);
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Migration failed: ' . $e->getMessage() . "\n");
+    exit(1);
+}

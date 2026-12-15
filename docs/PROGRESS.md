@@ -4,7 +4,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 
 ## Phase 0 — Foundation
 - [x] PHP env + MVC core (2026-12-15)
-- [ ] Router/PDO/migrations runner
+- [x] Router/PDO/migrations runner (2026-12-15)
 - [ ] Auth shell + sessions
 - [ ] AR/FR i18n
 - [ ] Base layout + Tailwind
