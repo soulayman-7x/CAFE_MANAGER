@@ -150,6 +150,7 @@ final class Auth
         $this->session->regenerate();
         $this->session->set('auth_user_id', (int) $user['id']);
         $this->session->set('auth_branch_id', (int) ($user['branch_id'] ?? 1));
+        $this->session->set('auth_perm_version', (int) ($user['permissions_version'] ?? 1));
         $this->session->set('auth_user', $user);
         $this->session->rotateCsrfToken();
 

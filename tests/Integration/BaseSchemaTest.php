@@ -32,6 +32,7 @@ final class BaseSchemaTest extends TestCase
             'role_permissions',
             'role_permission_limits',
             'users',
+            'employees',
             'user_roles',
             'user_permissions',
             'user_permission_limits',

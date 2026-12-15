@@ -1,13 +1,16 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 0 — Core, RBAC, Settings, Audit, Notifications, Translations**.
+> Maintained after every migration. Current scope: **Phase 1 — Core, RBAC, Branches, Employees, Settings, Audit, Notifications, Translations**.
 
 ```mermaid
 erDiagram
     branches ||--o{ users : "has"
+    branches ||--o{ employees : "employs"
     branches ||--o{ settings : "scoped_to"
     branches ||--o{ audit_logs : "records"
     branches ||--o{ notifications : "targets"
+
+    employees |o--o| users : "linked_account"
 
     users ||--o{ user_roles : "assigned"
     roles ||--o{ user_roles : "granted_to"
@@ -27,6 +30,7 @@ erDiagram
 
 ## Notes
 - All timestamps are stored as UTC `DATETIME` (`SET time_zone = '+00:00'`) and formatted in PHP for `Africa/Casablanca`.
-- `users.employee_id` is indexed and nullable in Phase 0; its foreign key to `employees(id)` is added in Phase 1 when the HR tables are created.
+- `users.employee_id` references `employees(id)` (`ON DELETE RESTRICT`).
+- `users.permissions_version` increments whenever a user's roles, overrides, or limits change so active sessions regenerate their session ID cleanly.
 - `settings` uses `scope_key` (`'global'` or `'branch:<id>'`) + `setting_key` to enforce uniqueness even when `branch_id` is `NULL`.
 - `audit_logs` is append-only; the application DB account should have `INSERT`/`SELECT` only on it.

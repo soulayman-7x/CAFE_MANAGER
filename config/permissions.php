@@ -68,6 +68,7 @@ return [
         'customers.manage' => 'Create and edit customers',
         'employees.view' => 'View employees, attendance and schedules',
         'employees.manage' => 'Manage employees, attendance and schedules',
+        'employees.sensitive.view' => 'View sensitive employee wage and salary fields',
 
         // Reports
         'reports.sales.view' => 'View sales, product and staff reports',
@@ -104,7 +105,7 @@ return [
                 'purchasing.view', 'purchasing.create', 'purchasing.receive', 'purchasing.pay', 'suppliers.manage',
                 'cash.view', 'cash.open', 'cash.close', 'cash.movement',
                 'expenses.view', 'expenses.manage',
-                'customers.view', 'customers.manage', 'employees.view', 'employees.manage',
+                'customers.view', 'customers.manage', 'employees.view', 'employees.manage', 'employees.sensitive.view',
                 'reports.sales.view', 'reports.profit.view', 'reports.export',
                 'users.manage', 'audit.view',
             ],
@@ -162,6 +163,7 @@ return [
                 'dashboard.view',
                 'cash.view', 'expenses.view', 'expenses.manage',
                 'purchasing.view', 'purchasing.pay',
+                'employees.view', 'employees.sensitive.view',
                 'reports.sales.view', 'reports.profit.view', 'reports.export',
                 'audit.view',
             ],

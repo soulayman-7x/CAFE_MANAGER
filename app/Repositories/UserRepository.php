@@ -20,7 +20,7 @@ final class UserRepository
     {
         return $this->db->fetchOne(
             'SELECT id, branch_id, employee_id, username, password_hash, full_name, preferred_locale,
-                    is_active, must_change_password, last_login_at
+                    is_active, must_change_password, permissions_version, last_login_at
              FROM users
              WHERE username = :username AND deleted_at IS NULL
              LIMIT 1',
@@ -35,7 +35,7 @@ final class UserRepository
     {
         return $this->db->fetchOne(
             'SELECT id, branch_id, employee_id, username, password_hash, full_name, preferred_locale,
-                    is_active, must_change_password, last_login_at
+                    is_active, must_change_password, permissions_version, last_login_at
              FROM users
              WHERE id = :id AND deleted_at IS NULL
              LIMIT 1',

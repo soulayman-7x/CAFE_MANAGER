@@ -126,6 +126,11 @@ final class CoreSeeder
             ['tax_enabled', '0', 'boolean'],
             ['tax_rate', '0.00', 'decimal'],
             ['tax_mode', 'inclusive', 'string'],
+            ['receipt_header', '7X Café Manager', 'string'],
+            ['receipt_footer', '', 'string'],
+            ['shift_mode', 'per_cashier', 'string'],
+            ['negative_stock_policy', 'block', 'string'],
+            ['stock_deduction_timing', 'on_confirm', 'string'],
         ];
 
         $settingStmt = $pdo->prepare(

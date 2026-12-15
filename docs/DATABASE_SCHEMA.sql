@@ -1,6 +1,6 @@
 -- 7X Café Manager — Current Schema Snapshot (Schema Only)
 -- Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci | Timestamps: UTC
--- Updated: Phase 0 (migrations 0001 - 0005)
+-- Updated: Phase 1 (migrations 0001 - 0006)
 
 CREATE TABLE IF NOT EXISTS migrations (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -65,6 +65,26 @@ CREATE TABLE IF NOT EXISTS role_permission_limits (
     CONSTRAINT fk_rpl_permission FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS employees (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    branch_id BIGINT UNSIGNED NOT NULL,
+    employee_code VARCHAR(30) NULL UNIQUE,
+    full_name VARCHAR(150) NOT NULL,
+    phone VARCHAR(30) NULL,
+    email VARCHAR(150) NULL,
+    job_title VARCHAR(100) NOT NULL,
+    hire_date DATE NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'active',
+    base_salary DECIMAL(12,2) NULL,
+    notes TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    INDEX idx_employees_branch (branch_id),
+    INDEX idx_employees_status (status),
+    CONSTRAINT fk_employees_branch FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     branch_id BIGINT UNSIGNED NOT NULL,
@@ -75,6 +95,7 @@ CREATE TABLE IF NOT EXISTS users (
     preferred_locale VARCHAR(5) NOT NULL DEFAULT 'ar',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+    permissions_version INT UNSIGNED NOT NULL DEFAULT 1,
     last_login_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -82,7 +103,8 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_users_branch (branch_id),
     INDEX idx_users_employee (employee_id),
     INDEX idx_users_active (is_active),
-    CONSTRAINT fk_users_branch FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT
+    CONSTRAINT fk_users_branch FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_users_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_roles (

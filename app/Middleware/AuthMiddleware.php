@@ -35,6 +35,14 @@ final class AuthMiddleware
         }
 
         $user = $this->auth->user();
+        $sessionPermVersion = (int) $this->app->session()->get('auth_perm_version', 0);
+        $currentPermVersion = (int) ($user['permissions_version'] ?? 1);
+        if ($sessionPermVersion !== $currentPermVersion) {
+            $this->app->session()->regenerate();
+            $this->app->session()->set('auth_perm_version', $currentPermVersion);
+            $this->app->session()->rotateCsrfToken();
+        }
+
         if (!empty($user['must_change_password']) && !in_array($request->path(), ['/password/change', '/logout'], true)) {
             if ($request->expectsJson()) {
                 return Response::json(false, null, [
