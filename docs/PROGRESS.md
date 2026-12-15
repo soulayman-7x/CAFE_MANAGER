@@ -6,7 +6,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] PHP env + MVC core (2026-12-15)
 - [x] Router/PDO/migrations runner (2026-12-15)
 - [x] Auth shell + sessions (2026-12-15)
-- [ ] AR/FR i18n
+- [x] AR/FR i18n (2026-12-15)
 - [ ] Base layout + Tailwind
 
 ## Phase 1 — Core Management

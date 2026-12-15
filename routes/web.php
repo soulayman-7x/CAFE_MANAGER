@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\LocaleController;
 use Core\Request;
 use Core\Response;
 use Core\Router;
 
 /** @var Router $router */
+
+$router->post('/locale', [LocaleController::class, 'switch'])->middleware('csrf')->name('locale.switch');
 
 $router->get('/', static function (Request $request): Response {
     $target = auth()->check() ? '/dashboard' : '/login';
