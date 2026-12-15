@@ -218,4 +218,200 @@ final class UserRepository
 
         return $userId;
     }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function allWithDetails(): array
+    {
+        return $this->db->fetchAll(
+            'SELECT u.id, u.branch_id, b.name AS branch_name, u.employee_id, u.username, u.full_name,
+                    u.preferred_locale, u.is_active, u.must_change_password, u.last_login_at,
+                    GROUP_CONCAT(r.name ORDER BY r.name SEPARATOR ", ") AS role_names
+             FROM users u
+             INNER JOIN branches b ON b.id = u.branch_id
+             LEFT JOIN user_roles ur ON ur.user_id = u.id
+             LEFT JOIN roles r ON r.id = ur.role_id
+             WHERE u.deleted_at IS NULL
+             GROUP BY u.id, u.branch_id, b.name, u.employee_id, u.username, u.full_name,
+                      u.preferred_locale, u.is_active, u.must_change_password, u.last_login_at
+             ORDER BY u.id ASC'
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findManagementDetail(int $userId): ?array
+    {
+        $row = $this->db->fetchOne(
+            'SELECT id, branch_id, employee_id, username, full_name, preferred_locale,
+                    is_active, must_change_password, permissions_version, last_login_at
+             FROM users
+             WHERE id = :id AND deleted_at IS NULL
+             LIMIT 1',
+            ['id' => $userId]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        $roleRows = $this->db->fetchAll('SELECT role_id FROM user_roles WHERE user_id = :user_id', ['user_id' => $userId]);
+        $row['role_ids'] = array_map(static fn (array $r): int => (int) $r['role_id'], $roleRows);
+
+        $overrideRows = $this->db->fetchAll(
+            'SELECT permission_id, effect FROM user_permissions WHERE user_id = :user_id',
+            ['user_id' => $userId]
+        );
+        $overrides = [];
+        foreach ($overrideRows as $o) {
+            $overrides[(int) $o['permission_id']] = (string) $o['effect'];
+        }
+        $row['overrides'] = $overrides;
+
+        $limitRows = $this->db->fetchAll(
+            'SELECT permission_id, limit_type, limit_value FROM user_permission_limits WHERE user_id = :user_id',
+            ['user_id' => $userId]
+        );
+        $limits = [];
+        foreach ($limitRows as $l) {
+            $limits[(int) $l['permission_id']] = [
+                'limit_type' => (string) $l['limit_type'],
+                'limit_value' => (string) $l['limit_value'],
+            ];
+        }
+        $row['limits'] = $limits;
+
+        return $row;
+    }
+
+    /**
+     * @param array{branch_id: int, employee_id: ?int, full_name: string, preferred_locale: string, is_active: bool} $data
+     */
+    public function updateProfileAndStatus(int $userId, array $data): void
+    {
+        $this->db->execute(
+            'UPDATE users
+             SET branch_id = :branch_id,
+                 employee_id = :employee_id,
+                 full_name = :full_name,
+                 preferred_locale = :preferred_locale,
+                 is_active = :is_active,
+                 updated_at = :updated_at
+             WHERE id = :id',
+            [
+                'id' => $userId,
+                'branch_id' => $data['branch_id'],
+                'employee_id' => $data['employee_id'],
+                'full_name' => $data['full_name'],
+                'preferred_locale' => $data['preferred_locale'],
+                'is_active' => $data['is_active'] ? 1 : 0,
+                'updated_at' => gmdate('Y-m-d H:i:s'),
+            ]
+        );
+    }
+
+    /**
+     * @param list<int> $roleIds
+     */
+    public function syncRoles(int $userId, array $roleIds): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->execute('DELETE FROM user_roles WHERE user_id = :user_id', ['user_id' => $userId]);
+        foreach (array_unique($roleIds) as $roleId) {
+            $this->db->execute(
+                'INSERT INTO user_roles (user_id, role_id, created_at, updated_at)
+                 VALUES (:user_id, :role_id, :created_at, :updated_at)',
+                [
+                    'user_id' => $userId,
+                    'role_id' => (int) $roleId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
+        }
+    }
+
+    /**
+     * @param array<int, string> $overrides permission_id => 'allow'|'deny'
+     * @param array<int, array{limit_type: string, limit_value: string}> $limits
+     */
+    public function syncOverridesAndLimits(int $userId, array $overrides, array $limits): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->execute('DELETE FROM user_permissions WHERE user_id = :user_id', ['user_id' => $userId]);
+        $this->db->execute('DELETE FROM user_permission_limits WHERE user_id = :user_id', ['user_id' => $userId]);
+
+        foreach ($overrides as $permId => $effect) {
+            if (!in_array($effect, ['allow', 'deny'], true)) {
+                continue;
+            }
+            $this->db->execute(
+                'INSERT INTO user_permissions (user_id, permission_id, effect, created_at, updated_at)
+                 VALUES (:user_id, :permission_id, :effect, :created_at, :updated_at)',
+                [
+                    'user_id' => $userId,
+                    'permission_id' => (int) $permId,
+                    'effect' => $effect,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
+        }
+
+        foreach ($limits as $permId => $limit) {
+            $this->db->execute(
+                'INSERT INTO user_permission_limits (user_id, permission_id, limit_type, limit_value, created_at, updated_at)
+                 VALUES (:user_id, :permission_id, :limit_type, :limit_value, :created_at, :updated_at)',
+                [
+                    'user_id' => $userId,
+                    'permission_id' => (int) $permId,
+                    'limit_type' => $limit['limit_type'],
+                    'limit_value' => $limit['limit_value'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
+        }
+    }
+
+    public function incrementPermissionsVersion(int $userId): void
+    {
+        $this->db->execute(
+            'UPDATE users SET permissions_version = permissions_version + 1, updated_at = :updated_at WHERE id = :id',
+            ['id' => $userId, 'updated_at' => gmdate('Y-m-d H:i:s')]
+        );
+    }
+
+    public function setMustChangePasswordHash(int $userId, string $hash): void
+    {
+        $this->db->execute(
+            'UPDATE users
+             SET password_hash = :hash, must_change_password = 1, permissions_version = permissions_version + 1, updated_at = :updated_at
+             WHERE id = :id',
+            ['id' => $userId, 'hash' => $hash, 'updated_at' => gmdate('Y-m-d H:i:s')]
+        );
+    }
+
+    public function countActiveOwners(): int
+    {
+        $row = $this->db->fetchOne(
+            "SELECT COUNT(DISTINCT u.id) AS cnt
+             FROM users u
+             INNER JOIN user_roles ur ON ur.user_id = u.id
+             INNER JOIN roles r ON r.id = ur.role_id
+             WHERE r.name = 'owner' AND u.is_active = 1 AND u.deleted_at IS NULL"
+        );
+
+        return $row !== null ? (int) $row['cnt'] : 0;
+    }
+
+    public function setEmployeeLink(int $userId, ?int $employeeId): void
+    {
+        $this->db->execute(
+            'UPDATE users SET employee_id = :employee_id, updated_at = :updated_at WHERE id = :id',
+            ['id' => $userId, 'employee_id' => $employeeId, 'updated_at' => gmdate('Y-m-d H:i:s')]
+        );
+    }
 }

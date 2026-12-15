@@ -10,7 +10,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Base layout + Tailwind (2026-12-15)
 
 ## Phase 1 — Core Management
-- [ ] Users/roles/permissions
+- [x] Users/roles/permissions (2026-12-15)
 - [x] Branches/settings (2026-12-15)
 - [ ] Employees
 - [ ] Audit log viewer
