@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AuditLogController;
 use App\Controllers\AuthController;
 use App\Controllers\BranchController;
 use App\Controllers\DashboardController;
+use App\Controllers\EmployeeController;
 use App\Controllers\LocaleController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
@@ -54,4 +56,12 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/users/{id:\d+}/reset-password', [UserController::class, 'resetPassword'])->middleware('csrf')->can('users.manage')->name('users.reset_password');
     $r->get('/users/{id:\d+}/permissions', [UserController::class, 'editPermissions'])->can('permissions.manage')->name('users.permissions');
     $r->post('/users/{id:\d+}/permissions/update', [UserController::class, 'updatePermissions'])->middleware('csrf')->can('permissions.manage')->name('users.permissions.update');
+
+    $r->get('/employees', [EmployeeController::class, 'index'])->can('employees.view')->name('employees.index');
+    $r->get('/employees/create', [EmployeeController::class, 'create'])->can('employees.manage')->name('employees.create');
+    $r->post('/employees/store', [EmployeeController::class, 'store'])->middleware('csrf')->can('employees.manage')->name('employees.store');
+    $r->get('/employees/{id:\d+}/edit', [EmployeeController::class, 'edit'])->can('employees.manage')->name('employees.edit');
+    $r->post('/employees/{id:\d+}/update', [EmployeeController::class, 'update'])->middleware('csrf')->can('employees.manage')->name('employees.update');
+
+    $r->get('/audit-logs', [AuditLogController::class, 'index'])->can('audit.view')->name('audit_logs.index');
 });

@@ -1,12 +1,49 @@
 <?php
 declare(strict_types=1);
 $user = auth()->user();
+$currentPath = \Core\Application::getInstance()->currentPath();
 $navItems = [
     [
         'label' => __('nav.dashboard'),
         'href' => app_url('/dashboard'),
-        'active' => true,
+        'active' => $currentPath === '/dashboard',
         'visible' => true,
+    ],
+    [
+        'label' => __('nav.employees'),
+        'href' => app_url('/employees'),
+        'active' => str_starts_with($currentPath, '/employees'),
+        'visible' => auth()->can('employees.view'),
+    ],
+    [
+        'label' => __('nav.users'),
+        'href' => app_url('/users'),
+        'active' => str_starts_with($currentPath, '/users'),
+        'visible' => auth()->can('users.manage'),
+    ],
+    [
+        'label' => __('nav.roles'),
+        'href' => app_url('/roles'),
+        'active' => str_starts_with($currentPath, '/roles'),
+        'visible' => auth()->can('roles.manage'),
+    ],
+    [
+        'label' => __('nav.branches'),
+        'href' => app_url('/branches'),
+        'active' => str_starts_with($currentPath, '/branches'),
+        'visible' => auth()->can('branches.manage'),
+    ],
+    [
+        'label' => __('nav.settings'),
+        'href' => app_url('/settings'),
+        'active' => str_starts_with($currentPath, '/settings'),
+        'visible' => auth()->can('settings.manage'),
+    ],
+    [
+        'label' => __('nav.audit_logs'),
+        'href' => app_url('/audit-logs'),
+        'active' => str_starts_with($currentPath, '/audit-logs'),
+        'visible' => auth()->can('audit.view'),
     ],
 ];
 ?>

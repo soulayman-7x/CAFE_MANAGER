@@ -41,6 +41,7 @@ final class Application
     ];
 
     private string $currentBasePath = '';
+    private string $currentPath = '/';
 
     public function __construct(
         private readonly string $basePath,
@@ -80,6 +81,11 @@ final class Application
     public function currentBasePath(): string
     {
         return $this->currentBasePath;
+    }
+
+    public function currentPath(): string
+    {
+        return $this->currentPath;
     }
 
     public function registerInstance(string $id, object $instance): void
@@ -181,6 +187,7 @@ final class Application
     public function handle(Request $request): Response
     {
         $this->setCurrentBasePath($request->basePath());
+        $this->currentPath = $request->path();
 
         $session = $this->session();
         $session->start();

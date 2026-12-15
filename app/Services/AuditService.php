@@ -50,6 +50,23 @@ final class AuditService
     }
 
     /**
+     * @param array{q?: ?string, user_id?: ?int, entity_type?: ?string, date_from?: ?string, date_to?: ?string} $filters
+     * @return array{items: list<array<string, mixed>>, total: int, entityTypes: list<string>, users: list<array<string, mixed>>}
+     */
+    public function queryLogs(array $filters, int $page, int $perPage = 25): array
+    {
+        $this->auth->authorize('audit.view');
+        $result = $this->auditLogs->paginate($filters, max(1, $page), max(1, min(100, $perPage)));
+
+        return [
+            'items' => $result['items'],
+            'total' => $result['total'],
+            'entityTypes' => $this->auditLogs->distinctEntityTypes(),
+            'users' => $this->auditLogs->filterUsers(),
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $values
      */
     private function encodeSafe(array $values): string
