@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Blocks: branch deletion, non-fast-forward (force) pushes, protected files/secrets in pushed commits.
+root="$(git rev-parse --show-toplevel)"
+ZERO=0000000000000000000000000000000000000000
+EMPTY_TREE=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_ref" ] && continue
+  if [ "$local_sha" = "$ZERO" ]; then
+    echo "[pre-push] Deleting remote refs is forbidden." >&2; exit 1
+  fi
+  if [ "$remote_sha" = "$ZERO" ]; then
+    range="$EMPTY_TREE..$local_sha"
+  else
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "[pre-push] Remote has commits you do not have. Run: git pull --rebase origin main" >&2; exit 1
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+      echo "[pre-push] Non-fast-forward / force push is forbidden. Run: git pull --rebase origin main" >&2; exit 1
+    fi
+    range="$remote_sha..$local_sha"
+  fi
+  bash "$root/scripts/git/secret-scan.sh" --range "$range" || exit 1
+done
+exit 0

@@ -1,0 +1,64 @@
+# Progress
+
+Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
+
+## Phase 0 — Foundation
+- [ ] PHP env + MVC core
+- [ ] Router/PDO/migrations runner
+- [ ] Auth shell + sessions
+- [ ] AR/FR i18n
+- [ ] Base layout + Tailwind
+
+## Phase 1 — Core Management
+- [ ] Users/roles/permissions
+- [ ] Branches/settings
+- [ ] Employees
+- [ ] Audit log viewer
+
+## Phase 2 — Menu & Restaurant
+- [ ] Categories/products/variants/add-ons
+- [ ] Tables & areas
+- [ ] Reservations
+
+## Phase 3 — POS & Orders
+- [ ] Pricing/tax
+- [ ] Orders lifecycle
+- [ ] Payments (mixed/partial/split)
+- [ ] Invoices & printing
+- [ ] Concurrency tests
+
+## Phase 4 — Kitchen & Bar
+- [ ] Stations & tickets
+- [ ] Station screens
+- [ ] Polling updates
+
+## Phase 5 — Inventory & Recipes
+- [ ] Units/items/ledger
+- [ ] Recipes & costing
+- [ ] Stocktake/waste/alerts
+
+## Phase 6 — Purchasing
+- [ ] Suppliers & POs
+- [ ] Receipts
+- [ ] Supplier invoices/payments/returns
+
+## Phase 7 — Cash & Finance
+- [ ] Cash sessions
+- [ ] Expenses
+- [ ] Financial reports
+
+## Phase 8 — CRM & HR
+- [ ] Customers & loyalty
+- [ ] Attendance & schedules
+
+## Phase 9 — Reports & Analytics
+- [ ] Dashboard
+- [ ] Reports
+- [ ] PDF/Excel export
+
+## Phase 10 — Security & Deployment
+- [ ] Security audit
+- [ ] Backup/restore
+- [ ] LAN deployment
+- [ ] Docs & handover
+- [ ] Spec §37 acceptance run

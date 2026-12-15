@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+msg="$(head -n1 "$1")"
+re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|security|db)(\([a-z0-9_-]+\))?!?: .{3,}'
+case "$msg" in Merge\ *|Revert\ *|fixup!*|squash!*) exit 0;; esac
+if ! printf '%s' "$msg" | grep -Eq "$re"; then
+  echo "[commit-msg] Use Conventional Commits, e.g. feat(pos): add split payment" >&2
+  echo "Allowed types: feat fix docs style refactor perf test build ci chore security db" >&2
+  exit 1
+fi

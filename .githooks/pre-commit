@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/git/secret-scan.sh" --staged || exit 1
+
+files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.php$' || true)
+if [ -n "$files" ] && command -v php >/dev/null 2>&1; then
+  while IFS= read -r f; do
+    php -l "$f" >/dev/null 2>&1 || { echo "[pre-commit] PHP syntax error in $f" >&2; php -l "$f" >&2; exit 1; }
+  done <<< "$files"
+fi
+exit 0

@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
+# Hooks and shell scripts MUST keep LF endings (CRLF breaks them on Windows).
+*.sh text eol=lf
+.githooks/* text eol=lf
 * text=auto

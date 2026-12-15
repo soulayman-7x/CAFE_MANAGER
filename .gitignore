@@ -1,0 +1,55 @@
+# ===== SECRETS & ENVIRONMENT — NEVER COMMIT =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.secret
+*.secrets
+id_rsa*
+id_ed25519*
+auth.json
+secrets/
+config/*.local.php
+config/secrets.php
+
+# ===== RUNTIME DATA (customer, sales and financial data) =====
+storage/logs/*
+storage/backups/*
+storage/invoices/*
+storage/exports/*
+storage/sessions/*
+storage/cache/*
+!storage/logs/.gitkeep
+!storage/backups/.gitkeep
+!storage/invoices/.gitkeep
+!storage/exports/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+
+# ===== DATABASE DUMPS WITH REAL DATA =====
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.sql.zip
+/dumps/
+/backups/
+
+# ===== DEPENDENCIES & BUILD =====
+/vendor/
+/node_modules/
+
+# ===== OS / IDE / TOOLS =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+.gemini/
