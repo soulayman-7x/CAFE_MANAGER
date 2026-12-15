@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'branches_title' => 'إدارة الفروع',
+    'branch_add' => 'إضافة فرع جديد',
+    'branch_code' => 'رمز الفرع',
+    'branch_name' => 'اسم الفرع',
+    'branch_address' => 'العنوان',
+    'branch_phone' => 'الهاتف',
+    'branch_created' => 'تم إنشاء الفرع بنجاح.',
+    'branch_updated' => 'تم تحديث بيانات الفرع بنجاح.',
+    'branch_code_taken' => 'رمز الفرع مستخدم مسبقاً.',
+    'branch_last_active' => 'لا يمكن تعطيل آخر فرع نشط في النظام.',
+    'toggle_status' => 'تبديل الحالة',
+
+    'settings_title' => 'إعدادات النظام',
+    'settings_saved' => 'تم حفظ الإعدادات بنجاح.',
+    'cafe_name' => 'اسم المقهى / المطعم',
+    'currency' => 'العملة',
+    'currency_symbol' => 'رمز العملة',
+    'default_locale' => 'اللغة الافتراضية',
+    'tax_enabled' => 'تفعيل الضريبة (TVA)',
+    'tax_rate' => 'نسبة الضريبة (%)',
+    'tax_mode' => 'طريقة احتساب الضريبة',
+    'tax_mode_inclusive' => 'شاملة الضريبة (Inclusive)',
+    'tax_mode_exclusive' => 'غير شاملة الضريبة (Exclusive)',
+    'receipt_header' => 'ترويسة الفاتورة',
+    'receipt_footer' => 'تذييل الفاتورة',
+    'shift_mode' => 'نظام الورديات والصندوق',
+    'shift_mode_per_cashier' => 'وردية لكل كاشير',
+    'shift_mode_shared_register' => 'صندوق مشترك',
+    'negative_stock_policy' => 'سياسة المخزون السالب',
+    'policy_block' => 'منع البيع عند النفاد',
+    'policy_warn' => 'تحذير مع السماح',
+    'policy_allow' => 'السماح دون منع',
+    'stock_deduction_timing' => 'توقيت خصم المخزون',
+    'deduct_on_confirm' => 'عند تأكيد الطلب',
+    'deduct_on_payment' => 'عند الدفع',
+];

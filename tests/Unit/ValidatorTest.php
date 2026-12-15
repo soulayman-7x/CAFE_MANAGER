@@ -13,11 +13,13 @@ final class ValidatorTest extends TestCase
     {
         $v = Validator::make([
             'username' => '  ahmed  ',
+            'phone' => '0522000000',
             'price' => '25.50',
             'role' => 'cashier',
             'email' => 'ahmed@example.com',
         ], [
             'username' => 'required|string|min:3|max:50',
+            'phone' => 'nullable|string|max:30',
             'price' => 'required|decimal:2|min:0',
             'role' => 'required|in:owner,manager,cashier',
             'email' => 'nullable|email',
@@ -26,6 +28,7 @@ final class ValidatorTest extends TestCase
         $this->assertTrue($v->passes());
         $this->assertSame([], $v->errors());
         $this->assertSame('ahmed', $v->validated()['username']);
+        $this->assertSame('0522000000', $v->validated()['phone']);
         $this->assertSame('25.50', $v->validated()['price']);
     }
 

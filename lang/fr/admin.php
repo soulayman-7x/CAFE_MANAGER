@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'branches_title' => 'Gestion des branches',
+    'branch_add' => 'Ajouter une branche',
+    'branch_code' => 'Code branche',
+    'branch_name' => 'Nom de la branche',
+    'branch_address' => 'Adresse',
+    'branch_phone' => 'Téléphone',
+    'branch_created' => 'Branche créée avec succès.',
+    'branch_updated' => 'Branche mise à jour avec succès.',
+    'branch_code_taken' => 'Ce code de branche est déjà utilisé.',
+    'branch_last_active' => 'Impossible de désactiver la dernière branche active.',
+    'toggle_status' => 'Basculer le statut',
+
+    'settings_title' => 'Paramètres du système',
+    'settings_saved' => 'Paramètres enregistrés avec succès.',
+    'cafe_name' => 'Nom du café / restaurant',
+    'currency' => 'Devise',
+    'currency_symbol' => 'Symbole de devise',
+    'default_locale' => 'Langue par défaut',
+    'tax_enabled' => 'Activer la TVA',
+    'tax_rate' => 'Taux de TVA (%)',
+    'tax_mode' => 'Mode de calcul de la TVA',
+    'tax_mode_inclusive' => 'TTC (Inclusive)',
+    'tax_mode_exclusive' => 'HT (Exclusive)',
+    'receipt_header' => 'En-tête du ticket',
+    'receipt_footer' => 'Pied du ticket',
+    'shift_mode' => 'Mode de caisse / shifts',
+    'shift_mode_per_cashier' => 'Une session par caissier',
+    'shift_mode_shared_register' => 'Caisse partagée',
+    'negative_stock_policy' => 'Politique de stock négatif',
+    'policy_block' => 'Bloquer en cas de rupture',
+    'policy_warn' => 'Avertir et autoriser',
+    'policy_allow' => 'Autoriser sans blocage',
+    'stock_deduction_timing' => 'Moment de déduction du stock',
+    'deduct_on_confirm' => 'À la confirmation de commande',
+    'deduct_on_payment' => 'Au paiement',
+];

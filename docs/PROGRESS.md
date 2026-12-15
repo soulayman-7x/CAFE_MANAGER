@@ -11,7 +11,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 
 ## Phase 1 — Core Management
 - [ ] Users/roles/permissions
-- [ ] Branches/settings
+- [x] Branches/settings (2026-12-15)
 - [ ] Employees
 - [ ] Audit log viewer
 

@@ -97,6 +97,7 @@ final class Validator
                 continue;
             }
 
+            $hasStringRule = in_array('string', $ruleList, true);
             $fieldFailed = false;
             foreach ($ruleList as $rule) {
                 if ($rule === 'required' || $rule === 'nullable') {
@@ -104,7 +105,7 @@ final class Validator
                 }
 
                 [$name, $param] = array_pad(explode(':', $rule, 2), 2, null);
-                if (!$this->checkRule($field, $value, $name, $param)) {
+                if (!$this->checkRule($field, $value, $name, $param, $hasStringRule)) {
                     $fieldFailed = true;
                 }
             }
@@ -129,7 +130,7 @@ final class Validator
         return false;
     }
 
-    private function checkRule(string $field, mixed $value, string $rule, ?string $param): bool
+    private function checkRule(string $field, mixed $value, string $rule, ?string $param, bool $hasStringRule = false): bool
     {
         return match ($rule) {
             'string' => is_string($value) ?: $this->fail($field, 'string'),
@@ -138,8 +139,8 @@ final class Validator
             'decimal' => $this->checkDecimal($field, $value, $param),
             'boolean' => (in_array($value, [true, false, 0, 1, '0', '1', 'true', 'false'], true)) ?: $this->fail($field, 'boolean'),
             'email' => (is_string($value) && filter_var(trim($value), FILTER_VALIDATE_EMAIL) !== false) ?: $this->fail($field, 'email'),
-            'min' => $this->checkMin($field, $value, (float) ($param ?? 0)),
-            'max' => $this->checkMax($field, $value, (float) ($param ?? 0)),
+            'min' => $this->checkMin($field, $value, (float) ($param ?? 0), $hasStringRule),
+            'max' => $this->checkMax($field, $value, (float) ($param ?? 0), $hasStringRule),
             'in' => $this->checkIn($field, $value, $param ?? ''),
             'same' => ($value === ($this->data[$param ?? ''] ?? null)) ?: $this->fail($field, 'same', ['other' => $param]),
             'uuid' => (is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', trim($value)) === 1) ?: $this->fail($field, 'uuid'),
@@ -160,9 +161,9 @@ final class Validator
         return true;
     }
 
-    private function checkMin(string $field, mixed $value, float $min): bool
+    private function checkMin(string $field, mixed $value, float $min, bool $forceString = false): bool
     {
-        if (is_string($value) && !is_numeric($value)) {
+        if (is_string($value) && ($forceString || !is_numeric($value))) {
             $len = mb_strlen(trim($value));
             return ($len >= (int) $min) ?: $this->fail($field, 'min_string', ['min' => (int) $min]);
         }
@@ -175,9 +176,9 @@ final class Validator
         return $this->fail($field, 'min_string', ['min' => (int) $min]);
     }
 
-    private function checkMax(string $field, mixed $value, float $max): bool
+    private function checkMax(string $field, mixed $value, float $max, bool $forceString = false): bool
     {
-        if (is_string($value) && !is_numeric($value)) {
+        if (is_string($value) && ($forceString || !is_numeric($value))) {
             $len = mb_strlen(trim($value));
             return ($len <= (int) $max) ?: $this->fail($field, 'max_string', ['max' => (int) $max]);
         }
