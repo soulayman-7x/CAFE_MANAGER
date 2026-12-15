@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use Core\Database;
+use Database\Seeders\CoreSeeder;
+use PDO;
+use PDOException;
+use PHPUnit\Framework\TestCase;
+
+final class BaseSchemaTest extends TestCase
+{
+    private PDO $pdo;
+
+    protected function setUp(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/database.php';
+        $config['database'] = $config['test_database'];
+        $db = new Database($config);
+        $this->pdo = $db->pdo();
+    }
+
+    public function testAllPhase0TablesExistAndSeederIsIdempotent(): void
+    {
+        $expectedTables = [
+            'migrations',
+            'branches',
+            'roles',
+            'permissions',
+            'role_permissions',
+            'role_permission_limits',
+            'users',
+            'user_roles',
+            'user_permissions',
+            'user_permission_limits',
+            'login_attempts',
+            'settings',
+            'audit_logs',
+            'notifications',
+            'app_translations',
+        ];
+
+        $actualTables = $this->pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($expectedTables as $table) {
+            $this->assertContains($table, $actualTables, "Missing table: {$table}");
+        }
+
+        $permissionsConfig = require dirname(__DIR__, 2) . '/config/permissions.php';
+        $seeder = new CoreSeeder();
+        $seeder->seed($this->pdo, $permissionsConfig);
+        $seeder->seed($this->pdo, $permissionsConfig);
+
+        $roleCount = (int) $this->pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn();
+        $permCount = (int) $this->pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn();
+        $branchCount = (int) $this->pdo->query("SELECT COUNT(*) FROM branches WHERE code = 'MAIN'")->fetchColumn();
+
+        $this->assertSame(count($permissionsConfig['roles']), $roleCount);
+        $this->assertSame(count($permissionsConfig['permissions']), $permCount);
+        $this->assertSame(1, $branchCount);
+    }
+
+    public function testForeignKeyRestrictPreventsDeletingRoleWithPermissions(): void
+    {
+        $this->expectException(PDOException::class);
+        $this->pdo->exec("DELETE FROM roles WHERE name = 'cashier'");
+    }
+}

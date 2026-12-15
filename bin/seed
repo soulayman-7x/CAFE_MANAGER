@@ -1,0 +1,60 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Core\Env;
+use Database\Seeders\CoreSeeder;
+
+if (PHP_SAPI !== 'cli') {
+    fwrite(STDERR, "This script must run from the CLI.\n");
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+require $root . '/vendor/autoload.php';
+
+$envName = 'local';
+foreach (array_slice($argv, 1) as $arg) {
+    if (str_starts_with($arg, '--env=')) {
+        $envName = substr($arg, 6);
+    }
+}
+
+$isTest = in_array($envName, ['test', 'testing'], true);
+if ($isTest) {
+    putenv('APP_ENV=testing');
+    $_ENV['APP_ENV'] = 'testing';
+    if (is_file($root . '/.env.testing')) {
+        Env::load($root . '/.env.testing', true);
+    } else {
+        Env::load($root . '/.env');
+    }
+} else {
+    Env::load($root . '/.env');
+}
+
+$dbConfig = require $root . '/config/database.php';
+$permissionsConfig = require $root . '/config/permissions.php';
+
+$dbName = $isTest ? $dbConfig['test_database'] : $dbConfig['database'];
+$charset = $dbConfig['charset'] ?? 'utf8mb4';
+$collation = $dbConfig['collation'] ?? 'utf8mb4_unicode_ci';
+
+try {
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $dbConfig['host'], (int) $dbConfig['port'], $dbName, $charset);
+    $pdo = new PDO($dsn, $dbConfig['username'], $dbConfig['password'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    $pdo->exec("SET NAMES '{$charset}' COLLATE '{$collation}'");
+    $pdo->exec("SET time_zone = '+00:00'");
+
+    (new CoreSeeder())->seed($pdo, $permissionsConfig);
+    fwrite(STDOUT, "Seeded core reference data on {$dbName}.\n");
+    exit(0);
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Seeding failed: ' . $e->getMessage() . "\n");
+    exit(1);
+}
