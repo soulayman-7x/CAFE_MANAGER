@@ -1,0 +1,16 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block hidden files and directories (.env, .git, .githooks, .agents, etc.)
+    RewriteRule ^\. - [F,L]
+
+    # Block direct access to internal directories and root metadata files
+    RewriteRule ^(app|bin|config|core|database|lang|node_modules|resources|routes|scripts|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|tailwind\.config\.js|AGENTS\.md|README\.md)$ - [F,L]
+
+    # Route everything else to public/ when Apache points to repo root
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -1,0 +1,16 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block dotfiles
+    RewriteRule ^\. - [F,L]
+
+    # Block execution or access to script files inside uploads/
+    RewriteRule ^uploads/.*\.(php|phtml|php[3-8]|phar|pl|py|jsp|asp|sh|cgi)$ - [F,L,NC]
+
+    # Forward all non-file, non-directory requests to front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
