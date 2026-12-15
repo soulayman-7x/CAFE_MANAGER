@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 1 — Core, RBAC, Branches, Employees, Settings, Audit, Notifications, Translations**.
+> Maintained after every migration. Current scope: **Phase 2 — Core, RBAC, Branches, Employees, Menu, Tax Rates, Add-ons, Tables, Reservations, System**.
 
 ```mermaid
 erDiagram
@@ -9,8 +9,26 @@ erDiagram
     branches ||--o{ settings : "scoped_to"
     branches ||--o{ audit_logs : "records"
     branches ||--o{ notifications : "targets"
+    branches ||--o{ dining_areas : "contains"
+    branches ||--o{ customers : "registers"
+    branches ||--o{ reservations : "hosts"
 
     employees |o--o| users : "linked_account"
+
+    categories ||--o{ categories : "parent_of"
+    categories ||--o{ products : "groups"
+    tax_rates ||--o{ products : "default_tax"
+    tax_rates ||--o{ product_variants : "variant_tax"
+    products ||--o{ product_variants : "has_sizes"
+    products ||--o{ product_addon_groups : "allows"
+    addon_groups ||--o{ product_addon_groups : "attached_to"
+    addon_groups ||--o{ product_addon_items : "contains"
+    addons ||--o{ product_addon_items : "grouped_in"
+
+    dining_areas ||--o{ dining_tables : "contains"
+    dining_tables ||--o{ reservations : "booked_for"
+    customers ||--o{ reservations : "makes"
+    users ||--o{ reservations : "creates"
 
     users ||--o{ user_roles : "assigned"
     roles ||--o{ user_roles : "granted_to"

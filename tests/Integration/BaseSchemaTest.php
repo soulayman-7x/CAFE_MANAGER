@@ -41,6 +41,18 @@ final class BaseSchemaTest extends TestCase
             'audit_logs',
             'notifications',
             'app_translations',
+            'tax_rates',
+            'categories',
+            'products',
+            'product_variants',
+            'addon_groups',
+            'addons',
+            'product_addon_groups',
+            'product_addon_items',
+            'customers',
+            'dining_areas',
+            'dining_tables',
+            'reservations',
         ];
 
         $actualTables = $this->pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);

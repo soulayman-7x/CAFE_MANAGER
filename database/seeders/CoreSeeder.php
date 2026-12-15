@@ -147,5 +147,29 @@ final class CoreSeeder
                 'updated_at' => $now,
             ]);
         }
+
+        // 5. Default tax rates (if tax_rates table exists)
+        $hasTaxRates = $pdo->query("SHOW TABLES LIKE 'tax_rates'")->fetchColumn();
+        if ($hasTaxRates !== false) {
+            $taxStmt = $pdo->prepare(
+                'INSERT IGNORE INTO tax_rates (name_ar, name_fr, rate, is_default, is_active, created_at, updated_at)
+                 VALUES (:name_ar, :name_fr, :rate, :is_default, 1, :created_at, :updated_at)'
+            );
+            $defaultTaxes = [
+                ['معفى من الضريبة (0%)', 'Exonéré (0%)', '0.00', 1],
+                ['ضريبة الضيافة المخفضة (10%)', 'TVA Restauration (10%)', '10.00', 0],
+                ['الضريبة القياسية (20%)', 'TVA Standard (20%)', '20.00', 0],
+            ];
+            foreach ($defaultTaxes as [$ar, $fr, $rate, $isDefault]) {
+                $taxStmt->execute([
+                    'name_ar' => $ar,
+                    'name_fr' => $fr,
+                    'rate' => $rate,
+                    'is_default' => $isDefault,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        }
     }
 }
