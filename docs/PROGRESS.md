@@ -7,7 +7,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Router/PDO/migrations runner (2026-12-15)
 - [x] Auth shell + sessions (2026-12-15)
 - [x] AR/FR i18n (2026-12-15)
-- [ ] Base layout + Tailwind
+- [x] Base layout + Tailwind (2026-12-15)
 
 ## Phase 1 — Core Management
 - [ ] Users/roles/permissions
