@@ -249,6 +249,11 @@ final class Application
 
         $session = new Session((array) ($this->config['security']['session'] ?? []));
         $auth = new Auth($session);
+        $auth->setUserResolver(function (int $userId): ?array {
+            /** @var \App\Repositories\UserRepository $repo */
+            $repo = $this->make(\App\Repositories\UserRepository::class);
+            return $repo->findAuthProfileById($userId);
+        });
         $translator = new Translator(
             $this->basePath('lang'),
             (string) ($this->config['app']['default_locale'] ?? 'ar'),

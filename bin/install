@@ -1,0 +1,135 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Services\AuthService;
+use Core\Application;
+use Core\Migrator;
+use Database\Seeders\CoreSeeder;
+
+if (PHP_SAPI !== 'cli') {
+    fwrite(STDERR, "This installer must run from the CLI.\n");
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+require $root . '/vendor/autoload.php';
+
+$args = array_slice($argv, 1);
+$envName = 'local';
+$username = null;
+$fullName = null;
+$locale = 'ar';
+$generatePassword = false;
+
+foreach ($args as $arg) {
+    if (str_starts_with($arg, '--env=')) {
+        $envName = substr($arg, 6);
+    } elseif (str_starts_with($arg, '--username=')) {
+        $username = trim(substr($arg, 11));
+    } elseif (str_starts_with($arg, '--name=')) {
+        $fullName = trim(substr($arg, 7));
+    } elseif (str_starts_with($arg, '--locale=')) {
+        $locale = trim(substr($arg, 9));
+    } elseif ($arg === '--generate-password') {
+        $generatePassword = true;
+    }
+}
+
+if (in_array($envName, ['test', 'testing'], true)) {
+    putenv('APP_ENV=testing');
+    $_ENV['APP_ENV'] = 'testing';
+}
+
+$app = new Application($root);
+$dbConfig = $app->config('database');
+$permissionsConfig = $app->config('permissions');
+
+try {
+    $pdo = $app->database()->pdo();
+    $migrator = new Migrator($pdo, $root . '/database/migrations', (string) $dbConfig['database']);
+    $executed = $migrator->up();
+    if ($executed !== []) {
+        fwrite(STDOUT, sprintf("Ran %d pending migration(s).\n", count($executed)));
+    }
+
+    (new CoreSeeder())->seed($pdo, $permissionsConfig);
+
+    /** @var \App\Repositories\UserRepository $userRepo */
+    $userRepo = $app->make(\App\Repositories\UserRepository::class);
+    if ($userRepo->hasAnyOwner()) {
+        fwrite(STDOUT, "An owner account is already installed.\n");
+        exit(0);
+    }
+
+    if ($username === null || $username === '') {
+        fwrite(STDOUT, "Owner username [owner]: ");
+        $input = trim((string) fgets(STDIN));
+        $username = $input !== '' ? $input : 'owner';
+    }
+
+    if ($fullName === null || $fullName === '') {
+        fwrite(STDOUT, "Owner full name [Cafe Owner]: ");
+        $input = trim((string) fgets(STDIN));
+        $fullName = $input !== '' ? $input : 'Cafe Owner';
+    }
+
+    if (!in_array($locale, ['ar', 'fr'], true)) {
+        $locale = 'ar';
+    }
+
+    if ($generatePassword) {
+        $password = bin2hex(random_bytes(8));
+        $generated = true;
+    } else {
+        $password = promptHiddenPassword('Owner password (min 8 chars): ');
+        $confirm = promptHiddenPassword('Confirm password: ');
+        if ($password !== $confirm) {
+            fwrite(STDERR, "Passwords do not match.\n");
+            exit(1);
+        }
+        $generated = false;
+    }
+
+    if (strlen($password) < 8) {
+        fwrite(STDERR, "Password must be at least 8 characters.\n");
+        exit(1);
+    }
+
+    /** @var AuthService $authService */
+    $authService = $app->make(AuthService::class);
+    $ownerId = $authService->installInitialOwner($username, $fullName, $password, $locale, true);
+
+    fwrite(STDOUT, "Owner installed successfully (ID: {$ownerId}, username: {$username}).\n");
+    if ($generated) {
+        fwrite(STDOUT, "One-time generated password (change on first login): {$password}\n");
+    } else {
+        fwrite(STDOUT, "must_change_password=1 is set; user will be prompted to update password on first login.\n");
+    }
+    exit(0);
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Install failed: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+
+function promptHiddenPassword(string $prompt): string
+{
+    fwrite(STDOUT, $prompt);
+    if (DIRECTORY_SEPARATOR === '\\') {
+        $cmd = 'powershell -NoProfile -Command "$p = Read-Host -AsSecureString; [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))"';
+        $output = shell_exec($cmd);
+        fwrite(STDOUT, "\n");
+        return rtrim((string) $output, "\r\n");
+    }
+
+    if (function_exists('shell_exec')) {
+        @shell_exec('stty -echo');
+        $val = fgets(STDIN);
+        @shell_exec('stty echo');
+        fwrite(STDOUT, "\n");
+        return rtrim((string) $val, "\r\n");
+    }
+
+    return rtrim((string) fgets(STDIN), "\r\n");
+}
