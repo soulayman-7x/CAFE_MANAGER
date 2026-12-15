@@ -4,7 +4,7 @@ Web ERP & POS system for cafés and restaurants in Morocco, built to run on a lo
 
 ## Stack
 
-- **Backend:** PHP 8.3+ (`declare(strict_types=1)`), Custom MVC (`Controllers → Services → Repositories → PDO`)
+- **Backend:** PHP 8.2+ (`declare(strict_types=1)`), Custom MVC (`Controllers → Services → Repositories → PDO`)
 - **Database:** MySQL / MariaDB (InnoDB, `utf8mb4_unicode_ci`, UTC timestamps converted to `Africa/Casablanca`)
 - **Frontend:** HTML, Tailwind CSS (self-hosted build), Vanilla JavaScript (`fetch` + AJAX polling)
 - **Languages:** Arabic (RTL) and French (LTR)
@@ -12,7 +12,7 @@ Web ERP & POS system for cafés and restaurants in Morocco, built to run on a lo
 
 ## Setup
 
-1. Ensure PHP 8.3+, Composer, MySQL/MariaDB, Git, and Node.js (for Tailwind build) are available.
+1. Ensure PHP 8.2+, Composer, MySQL/MariaDB, Git, and Node.js (for Tailwind build) are available.
 2. Install git hooks once after cloning:
    ```bash
    bash scripts/git/install-hooks.sh

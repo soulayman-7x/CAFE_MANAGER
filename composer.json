@@ -1,10 +1,10 @@
 {
     "name": "7x/cafe-manager",
-    "description": "7X Café Manager — Web ERP and POS for cafés and restaurants (Custom PHP 8.3+ MVC)",
+    "description": "7X Café Manager — Web ERP and POS for cafés and restaurants (Custom PHP 8.2+ MVC)",
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.2",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "ext-mbstring": "*",
