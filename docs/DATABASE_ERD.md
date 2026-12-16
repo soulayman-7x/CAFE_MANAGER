@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 2 — Core, RBAC, Branches, Employees, Menu, Tax Rates, Add-ons, Tables, Reservations, System**.
+> Maintained after every migration. Current scope: **Phase 3 — Core, RBAC, Branches, Employees, Menu, Tables, Reservations, Orders, Payments, Invoices, System**.
 
 ```mermaid
 erDiagram
@@ -12,6 +12,8 @@ erDiagram
     branches ||--o{ dining_areas : "contains"
     branches ||--o{ customers : "registers"
     branches ||--o{ reservations : "hosts"
+    branches ||--o{ sequences : "numbers"
+    branches ||--o{ orders : "processes"
 
     employees |o--o| users : "linked_account"
 
@@ -27,8 +29,20 @@ erDiagram
 
     dining_areas ||--o{ dining_tables : "contains"
     dining_tables ||--o{ reservations : "booked_for"
+    dining_tables ||--o{ orders : "serves"
     customers ||--o{ reservations : "makes"
+    customers ||--o{ orders : "places"
     users ||--o{ reservations : "creates"
+    users ||--o{ orders : "operates"
+
+    orders ||--o{ order_items : "contains"
+    orders ||--o{ order_status_history : "tracks"
+    orders ||--o| order_cancellations : "voided_by"
+    orders ||--o{ invoices : "billed_as"
+    orders ||--o{ payments : "settled_by"
+    order_items ||--o{ order_item_addons : "includes"
+    invoices ||--o{ payments : "receives"
+    invoices ||--o{ invoice_prints : "logged_prints"
 
     users ||--o{ user_roles : "assigned"
     roles ||--o{ user_roles : "granted_to"
