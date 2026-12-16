@@ -31,5 +31,8 @@
     <script src="<?= e(asset_url('js/money.js')) ?>" defer></script>
     <script src="<?= e(asset_url('js/api.js')) ?>" defer></script>
     <script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
+    <?php foreach (($scripts ?? []) as $scriptPath): ?>
+        <script src="<?= e(asset_url($scriptPath)) ?>" defer></script>
+    <?php endforeach; ?>
 </body>
 </html>

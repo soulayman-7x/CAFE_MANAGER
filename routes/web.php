@@ -8,6 +8,7 @@ use App\Controllers\BranchController;
 use App\Controllers\DashboardController;
 use App\Controllers\EmployeeController;
 use App\Controllers\LocaleController;
+use App\Controllers\MenuController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
 use App\Controllers\UserController;
@@ -64,4 +65,21 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/employees/{id:\d+}/update', [EmployeeController::class, 'update'])->middleware('csrf')->can('employees.manage')->name('employees.update');
 
     $r->get('/audit-logs', [AuditLogController::class, 'index'])->can('audit.view')->name('audit_logs.index');
+
+    $r->get('/menu', [MenuController::class, 'index'])->can('menu.view')->name('menu.index');
+    $r->get('/menu/categories', [MenuController::class, 'categories'])->can('menu.view')->name('menu.categories');
+    $r->post('/menu/categories/store', [MenuController::class, 'storeCategory'])->middleware('csrf')->can('menu.manage')->name('menu.categories.store');
+    $r->post('/menu/categories/{id:\d+}/update', [MenuController::class, 'updateCategory'])->middleware('csrf')->can('menu.manage')->name('menu.categories.update');
+    $r->post('/menu/categories/{id:\d+}/toggle', [MenuController::class, 'toggleCategory'])->middleware('csrf')->can('menu.manage')->name('menu.categories.toggle');
+
+    $r->get('/menu/products/create', [MenuController::class, 'createProduct'])->can('menu.manage')->name('menu.products.create');
+    $r->post('/menu/products/store', [MenuController::class, 'storeProduct'])->middleware('csrf')->can('menu.manage')->name('menu.products.store');
+    $r->get('/menu/products/{id:\d+}/edit', [MenuController::class, 'editProduct'])->can('menu.manage')->name('menu.products.edit');
+    $r->post('/menu/products/{id:\d+}/update', [MenuController::class, 'updateProduct'])->middleware('csrf')->can('menu.manage')->name('menu.products.update');
+    $r->post('/menu/products/{id:\d+}/toggle', [MenuController::class, 'toggleProduct'])->middleware('csrf')->can('menu.manage')->name('menu.products.toggle');
+
+    $r->get('/menu/addons', [MenuController::class, 'addons'])->can('menu.view')->name('menu.addons');
+    $r->post('/menu/addons/groups/store', [MenuController::class, 'storeAddonGroup'])->middleware('csrf')->can('menu.manage')->name('menu.addons.groups.store');
+    $r->post('/menu/addons/items/store', [MenuController::class, 'storeAddon'])->middleware('csrf')->can('menu.manage')->name('menu.addons.items.store');
+    $r->post('/menu/addons/groups/{id:\d+}/assign', [MenuController::class, 'assignAddonGroupItems'])->middleware('csrf')->can('menu.manage')->name('menu.addons.groups.assign');
 });
