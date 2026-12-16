@@ -38,3 +38,13 @@
   - Order creation is idempotent; a second cashier cannot create a second active order for a dining table already locked by the first order.
   - Inclusive/exclusive tax calculation, discounts, hold/resume, table moves, merge, cancellation controls, partial/mixed payments, refunds, split invoices, and payment idempotency remain covered.
   - Receipts use the dedicated 80 mm print layout; original prints and permission-checked reprints are recorded. Both receipt and order-detail pages render from the persisted price/name snapshots.
+
+## Phase 4 — Kitchen & Bar (2026-12-16)
+
+- **Suite Added**: `KitchenFlowTest`.
+- **PHPUnit Result**: `51 tests, 1421 assertions` — PASS.
+- **Verified**:
+  - Confirmation atomically creates one ticket per applicable station; Coffee Bar and Kitchen items route independently while direct-sale items bypass preparation and are marked served.
+  - The state machine rejects invalid jumps and permits only `pending → preparing → ready → served`; it creates an order-ready notification and audit entries when applicable.
+  - Cancelling a preparing item requires the dedicated permission and a reason; reopening requires its own permission and both actions are audited.
+  - A station poll with the current version returns no tickets. The protected kitchen screen and JSON polling endpoint render correctly.

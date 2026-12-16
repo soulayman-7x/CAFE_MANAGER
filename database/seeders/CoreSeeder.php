@@ -131,6 +131,8 @@ final class CoreSeeder
             ['shift_mode', 'per_cashier', 'string'],
             ['negative_stock_policy', 'block', 'string'],
             ['stock_deduction_timing', 'on_confirm', 'string'],
+            ['kitchen_warning_minutes', '10', 'integer'],
+            ['kitchen_critical_minutes', '20', 'integer'],
         ];
 
         $settingStmt = $pdo->prepare(
@@ -168,6 +170,32 @@ final class CoreSeeder
                     'is_default' => $isDefault,
                     'created_at' => $now,
                     'updated_at' => $now,
+                ]);
+            }
+        }
+
+        // 6. Default preparation stations, inserted only after Phase 4 tables exist.
+        $hasKitchenStations = $pdo->query("SHOW TABLES LIKE 'kitchen_stations'")->fetchColumn();
+        if ($hasKitchenStations !== false) {
+            $stationStmt = $pdo->prepare(
+                'INSERT IGNORE INTO kitchen_stations (branch_id, station_key, name_ar, name_fr, sort_order, is_active, created_at, updated_at)
+                 SELECT id, :station_key, :name_ar, :name_fr, :sort_order, 1, :created_at, :updated_at
+                 FROM branches WHERE code = :branch_code LIMIT 1'
+            );
+            foreach ([
+                ['bar', 'بار القهوة', 'Coffee Bar', 1],
+                ['cold_drinks', 'المشروبات الباردة', 'Cold Drinks', 2],
+                ['kitchen', 'المطبخ', 'Kitchen', 3],
+                ['desserts', 'الحلويات', 'Desserts', 4],
+            ] as [$key, $ar, $fr, $sort]) {
+                $stationStmt->execute([
+                    'station_key' => $key,
+                    'name_ar' => $ar,
+                    'name_fr' => $fr,
+                    'sort_order' => $sort,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                    'branch_code' => 'MAIN',
                 ]);
             }
         }

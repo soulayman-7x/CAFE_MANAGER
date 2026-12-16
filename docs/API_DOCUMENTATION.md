@@ -43,3 +43,16 @@ Record a mixed payment:
 ```
 
 Order and receipt pages are available at `/orders`, `/orders/{id}`, and `/orders/{id}/receipt`. Reprinting a receipt is automatically logged and needs `invoices.reprint` after the first print.
+
+## Kitchen & Bar API
+
+Kitchen stations use an increasing branch version cursor. The tablet calls the poll endpoint with its most recently received `since` version every few seconds. When nothing changed, `changed` is `false` and `tickets` is empty.
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | `/api/kitchen/{station}?since={version}` | `kitchen.view` | Fetch active tickets only when the station version changed |
+| POST | `/api/kitchen/items/{itemId}/transition` | `kitchen.update` | Advance `pending → preparing → ready → served` |
+| POST | `/api/kitchen/items/{itemId}/cancel` | `kitchen.cancel` | Cancel an item with a required reason |
+| POST | `/api/kitchen/items/{itemId}/reopen` | `kitchen.reopen` | Reopen a cancelled item as pending |
+
+`{station}` is one of `bar`, `cold_drinks`, `kitchen`, or `desserts`. Direct-sale products do not create kitchen tickets.

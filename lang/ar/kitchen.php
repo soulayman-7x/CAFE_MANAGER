@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'screen_title' => 'شاشة التحضير',
+    'station_unavailable' => 'محطة التحضير غير متاحة لهذا الفرع.',
+    'invalid_transition' => 'لا يمكن تنفيذ انتقال حالة التحضير المطلوب.',
+    'cancellation_reason_required' => 'سبب إلغاء عنصر التحضير مطلوب.',
+    'no_tickets' => 'لا توجد تذاكر تحضير نشطة حالياً.',
+    'new_ticket' => 'تذكرة جديدة',
+    'waiting_time' => 'وقت الانتظار',
+    'table' => 'الطاولة',
+    'takeaway' => 'خارجي',
+    'delivery' => 'توصيل',
+    'start' => 'بدء التحضير',
+    'ready' => 'جاهز',
+    'served' => 'تم التقديم',
+    'cancel_item' => 'إلغاء العنصر',
+    'reopen_item' => 'إعادة فتح العنصر',
+    'cancel_reason' => 'سبب الإلغاء',
+    'status_pending' => 'بانتظار التحضير',
+    'status_preparing' => 'قيد التحضير',
+    'status_ready' => 'جاهز',
+    'status_served' => 'تم التقديم',
+    'status_cancelled' => 'ملغي',
+    'ticket_status_pending' => 'جديد',
+    'ticket_status_preparing' => 'قيد التحضير',
+    'ticket_status_ready' => 'جاهز للتقديم',
+    'ticket_status_served' => 'مكتمل',
+    'ticket_status_cancelled' => 'ملغى',
+    'ready_notification_title' => 'طلب جاهز',
+    'ready_notification_message' => 'عنصر من الطلب #:order أصبح جاهزاً للتقديم.',
+    'updated' => 'تم تحديث حالة التحضير.',
+    'connection_paused' => 'التحديث متوقف مؤقتاً أثناء إخفاء الشاشة.',
+];

@@ -30,6 +30,8 @@ return [
         // Kitchen & Bar
         'kitchen.view' => 'View kitchen and bar preparation screens',
         'kitchen.update' => 'Update ticket preparation statuses',
+        'kitchen.cancel' => 'Cancel a kitchen ticket item with a reason',
+        'kitchen.reopen' => 'Reopen a cancelled kitchen ticket item',
 
         // Tables & Reservations
         'tables.view' => 'View dining areas and table statuses',
@@ -98,7 +100,7 @@ return [
                 'orders.merge', 'orders.move_table', 'orders.split',
                 'discounts.apply', 'discounts.over_limit', 'prices.edit',
                 'payments.create', 'payments.refund', 'invoices.reprint',
-                'kitchen.view', 'kitchen.update',
+                'kitchen.view', 'kitchen.update', 'kitchen.cancel', 'kitchen.reopen',
                 'tables.view', 'tables.manage', 'reservations.view', 'reservations.manage',
                 'menu.view', 'menu.manage',
                 'inventory.view', 'inventory.adjust', 'inventory.stocktake', 'inventory.waste', 'recipes.manage',

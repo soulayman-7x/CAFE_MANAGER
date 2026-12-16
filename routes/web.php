@@ -8,6 +8,7 @@ use App\Controllers\BranchController;
 use App\Controllers\DashboardController;
 use App\Controllers\EmployeeController;
 use App\Controllers\LocaleController;
+use App\Controllers\KitchenController;
 use App\Controllers\MenuController;
 use App\Controllers\OrderController;
 use App\Controllers\POSController;
@@ -100,6 +101,7 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/reservations/{id:\d+}/noshow', [ReservationController::class, 'noShow'])->middleware('csrf')->can('reservations.manage')->name('reservations.noshow');
 
     $r->get('/pos', [POSController::class, 'index'])->can('pos.access')->name('pos.index');
+    $r->get('/kitchen/{station:bar|cold_drinks|kitchen|desserts}', [KitchenController::class, 'index'])->can('kitchen.view')->name('kitchen.index');
     $r->get('/orders', [OrderController::class, 'index'])->can('pos.access')->name('orders.index');
     $r->get('/orders/{id:\d+}', [OrderController::class, 'show'])->can('pos.access')->name('orders.show');
     $r->get('/orders/{id:\d+}/receipt', [OrderController::class, 'receipt'])->can('pos.access')->name('orders.receipt');

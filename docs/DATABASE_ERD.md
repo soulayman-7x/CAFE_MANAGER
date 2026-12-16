@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 3 — Core, RBAC, Branches, Employees, Menu, Tables, Reservations, Orders, Payments, Invoices, System**.
+> Maintained after every migration. Current scope: **Phase 4 — Core, Restaurant, Menu, POS, Kitchen/Bar, System**.
 
 ```mermaid
 erDiagram
@@ -40,7 +40,11 @@ erDiagram
     orders ||--o| order_cancellations : "voided_by"
     orders ||--o{ invoices : "billed_as"
     orders ||--o{ payments : "settled_by"
+    orders ||--o{ kitchen_tickets : "routes_to"
     order_items ||--o{ order_item_addons : "includes"
+    order_items ||--o| kitchen_ticket_items : "prepared_as"
+    kitchen_stations ||--o{ kitchen_tickets : "receives"
+    kitchen_tickets ||--o{ kitchen_ticket_items : "contains"
     invoices ||--o{ payments : "receives"
     invoices ||--o{ invoice_prints : "logged_prints"
 
@@ -66,3 +70,4 @@ erDiagram
 - `users.permissions_version` increments whenever a user's roles, overrides, or limits change so active sessions regenerate their session ID cleanly.
 - `settings` uses `scope_key` (`'global'` or `'branch:<id>'`) + `setting_key` to enforce uniqueness even when `branch_id` is `NULL`.
 - `audit_logs` is append-only; the application DB account should have `INSERT`/`SELECT` only on it.
+- `kitchen_versions` is a branch-scoped, transaction-locked cursor. A client polls a station with its last version and receives no ticket data when no new version exists.

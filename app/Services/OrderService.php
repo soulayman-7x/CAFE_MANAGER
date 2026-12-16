@@ -34,6 +34,7 @@ final class OrderService
         private readonly SettingRepository $settings,
         private readonly SequenceRepository $sequences,
         private readonly PricingService $pricing,
+        private readonly KitchenService $kitchen,
         private readonly UserRepository $users,
         private readonly AuditService $audit,
         private readonly Auth $auth,
@@ -639,6 +640,7 @@ final class OrderService
             }
 
             $this->recalculateOrderLocked($order);
+            $this->kitchen->createTicketsForConfirmedOrder($order, $items, $ipAddress, $userAgent);
             $now = gmdate('Y-m-d H:i:s');
             $this->orders->updateOrderStatus($orderId, OrderStatus::Confirmed->value, $now, null);
             $this->orders->recordStatusHistory($orderId, $this->auth->id(), (string) $order['status'], OrderStatus::Confirmed->value, 'Order confirmed');

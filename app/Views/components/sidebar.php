@@ -22,6 +22,12 @@ $navItems = [
         'visible' => auth()->can('pos.access'),
     ],
     [
+        'label' => __('nav.kitchen'),
+        'href' => app_url('/kitchen/bar'),
+        'active' => str_starts_with($currentPath, '/kitchen'),
+        'visible' => auth()->can('kitchen.view'),
+    ],
+    [
         'label' => __('nav.tables'),
         'href' => app_url('/tables'),
         'active' => str_starts_with($currentPath, '/tables'),

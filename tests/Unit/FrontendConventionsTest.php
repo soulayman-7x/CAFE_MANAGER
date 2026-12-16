@@ -17,7 +17,7 @@ final class FrontendConventionsTest extends TestCase
         $this->assertNotSame('', trim($css));
         $this->assertStringContainsString('37 99 235', $css);
 
-        foreach (['api.js', 'app.js', 'i18n.js', 'money.js'] as $js) {
+        foreach (['api.js', 'app.js', 'i18n.js', 'money.js', 'poll.js', 'kitchen.js'] as $js) {
             $this->assertFileExists($root . '/public/assets/js/' . $js);
         }
 

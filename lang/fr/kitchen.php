@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'screen_title' => 'Écran de préparation',
+    'station_unavailable' => 'Cette station de préparation est indisponible pour cette branche.',
+    'invalid_transition' => 'La transition de préparation demandée est invalide.',
+    'cancellation_reason_required' => "Le motif d’annulation de l’article est requis.",
+    'no_tickets' => 'Aucun ticket de préparation actif pour le moment.',
+    'new_ticket' => 'Nouveau ticket',
+    'waiting_time' => "Temps d'attente",
+    'table' => 'Table',
+    'takeaway' => 'À emporter',
+    'delivery' => 'Livraison',
+    'start' => 'Démarrer',
+    'ready' => 'Prêt',
+    'served' => 'Servi',
+    'cancel_item' => "Annuler l'article",
+    'reopen_item' => "Rouvrir l'article",
+    'cancel_reason' => "Motif d’annulation",
+    'status_pending' => 'En attente',
+    'status_preparing' => 'En préparation',
+    'status_ready' => 'Prêt',
+    'status_served' => 'Servi',
+    'status_cancelled' => 'Annulé',
+    'ticket_status_pending' => 'Nouveau',
+    'ticket_status_preparing' => 'En préparation',
+    'ticket_status_ready' => 'Prêt à servir',
+    'ticket_status_served' => 'Terminé',
+    'ticket_status_cancelled' => 'Annulé',
+    'ready_notification_title' => 'Commande prête',
+    'ready_notification_message' => 'Un article de la commande n°:order est prêt à être servi.',
+    'updated' => 'Statut de préparation mis à jour.',
+    'connection_paused' => 'Actualisation suspendue tant que cet écran est masqué.',
+];

@@ -28,9 +28,9 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Idempotency and dining-table contention tests (2026-12-16)
 
 ## Phase 4 — Kitchen & Bar
-- [ ] Stations & tickets
-- [ ] Station screens
-- [ ] Polling updates
+- [x] Stations, routed tickets & preparation state machine (2026-12-16)
+- [x] Tablet-ready station screens (2026-12-16)
+- [x] Cursor-based polling, ready notifications & tests (2026-12-16)
 
 ## Phase 5 — Inventory & Recipes
 - [ ] Units/items/ledger

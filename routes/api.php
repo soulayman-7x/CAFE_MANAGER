@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\POSController;
+use App\Controllers\KitchenController;
 use Core\Request;
 use Core\Response;
 use Core\Router;
@@ -29,4 +30,11 @@ $router->group(['prefix' => '/api/pos', 'middleware' => ['auth']], static functi
     $r->post('/orders/{id:\d+}/pay', [POSController::class, 'payOrder'])->middleware('csrf')->can('payments.create')->name('api.pos.orders.pay');
     $r->post('/orders/{id:\d+}/split', [POSController::class, 'splitOrder'])->middleware('csrf')->can('orders.split')->name('api.pos.orders.split');
     $r->post('/orders/{id:\d+}/cancel', [POSController::class, 'cancelOrder'])->middleware('csrf')->can('orders.cancel')->name('api.pos.orders.cancel');
+});
+
+$router->group(['prefix' => '/api/kitchen', 'middleware' => ['auth']], static function (Router $r): void {
+    $r->get('/{station:bar|cold_drinks|kitchen|desserts}', [KitchenController::class, 'poll'])->can('kitchen.view')->name('api.kitchen.poll');
+    $r->post('/items/{itemId:\d+}/transition', [KitchenController::class, 'transition'])->middleware('csrf')->can('kitchen.update')->name('api.kitchen.items.transition');
+    $r->post('/items/{itemId:\d+}/cancel', [KitchenController::class, 'cancel'])->middleware('csrf')->can('kitchen.cancel')->name('api.kitchen.items.cancel');
+    $r->post('/items/{itemId:\d+}/reopen', [KitchenController::class, 'reopen'])->middleware('csrf')->can('kitchen.reopen')->name('api.kitchen.items.reopen');
 });
