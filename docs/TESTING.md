@@ -19,3 +19,12 @@
   - Branches CRUD & toggle, global settings updates with audit diffs.
   - Default role denial matrices (`cashier`, `waiter`, `barista`, `chef`, `accountant`) + per-user `allow`/`deny` overrides + discount `%` limits + `permissions_version` session regeneration.
   - Employees CRUD, linked user FK (`users.employee_id`), `employees.sensitive.view` salary masking, and paginated/filtered `audit_logs` viewer.
+
+## Phase 2 — Menu & Restaurant (2026-12-16)
+
+- **Suites Added**: `MenuCatalogTest`, `TableStateMachineTest`, `ReservationFlowTest`.
+- **PHPUnit Result**: `35 tests, 943 assertions` — PASS.
+- **Verified**:
+  - Categories, bilingual products, variants/sizes (Cappuccino S/M/L 15/20/25 DH), tax rate lookup, add-on group min/max enforcement, safe image MIME upload validation, and price audit logging.
+  - Dining areas and table state machine (`available -> occupied -> cleaning -> available`, rejecting invalid jumps) with `occupied_since` tracking.
+  - Reservations overlap rejection, capacity guard, customer phone normalization, confirmation, check-in (marking table occupied), and cancellation.

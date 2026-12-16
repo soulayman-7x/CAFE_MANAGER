@@ -10,6 +10,24 @@ $navItems = [
         'visible' => true,
     ],
     [
+        'label' => __('nav.tables'),
+        'href' => app_url('/tables'),
+        'active' => str_starts_with($currentPath, '/tables'),
+        'visible' => auth()->can('tables.view'),
+    ],
+    [
+        'label' => __('nav.reservations'),
+        'href' => app_url('/reservations'),
+        'active' => str_starts_with($currentPath, '/reservations'),
+        'visible' => auth()->can('reservations.view'),
+    ],
+    [
+        'label' => __('nav.menu'),
+        'href' => app_url('/menu'),
+        'active' => str_starts_with($currentPath, '/menu'),
+        'visible' => auth()->can('menu.view'),
+    ],
+    [
         'label' => __('nav.employees'),
         'href' => app_url('/employees'),
         'active' => str_starts_with($currentPath, '/employees'),

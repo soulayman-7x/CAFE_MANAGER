@@ -9,6 +9,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\EmployeeController;
 use App\Controllers\LocaleController;
 use App\Controllers\MenuController;
+use App\Controllers\ReservationController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
 use App\Controllers\TableController;
@@ -88,4 +89,11 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/tables/areas/store', [TableController::class, 'storeArea'])->middleware('csrf')->can('tables.manage')->name('tables.areas.store');
     $r->post('/tables/store', [TableController::class, 'storeTable'])->middleware('csrf')->can('tables.manage')->name('tables.store');
     $r->post('/tables/{id:\d+}/transition', [TableController::class, 'transition'])->middleware('csrf')->can('tables.view')->name('tables.transition');
+
+    $r->get('/reservations', [ReservationController::class, 'index'])->can('reservations.view')->name('reservations.index');
+    $r->post('/reservations/store', [ReservationController::class, 'store'])->middleware('csrf')->can('reservations.manage')->name('reservations.store');
+    $r->post('/reservations/{id:\d+}/confirm', [ReservationController::class, 'confirm'])->middleware('csrf')->can('reservations.manage')->name('reservations.confirm');
+    $r->post('/reservations/{id:\d+}/checkin', [ReservationController::class, 'checkIn'])->middleware('csrf')->can('reservations.manage')->name('reservations.checkin');
+    $r->post('/reservations/{id:\d+}/cancel', [ReservationController::class, 'cancel'])->middleware('csrf')->can('reservations.manage')->name('reservations.cancel');
+    $r->post('/reservations/{id:\d+}/noshow', [ReservationController::class, 'noShow'])->middleware('csrf')->can('reservations.manage')->name('reservations.noshow');
 });
