@@ -23,7 +23,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 ## Phase 3 — POS & Orders
 - [x] Pricing/tax (2026-12-16)
 - [x] Orders lifecycle (2026-12-16)
-- [ ] Payments (mixed/partial/split)
+- [x] Payments (mixed/partial/split) (2026-12-16)
 - [ ] Invoices & printing
 - [ ] Concurrency tests
 
