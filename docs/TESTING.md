@@ -28,3 +28,13 @@
   - Categories, bilingual products, variants/sizes (Cappuccino S/M/L 15/20/25 DH), tax rate lookup, add-on group min/max enforcement, safe image MIME upload validation, and price audit logging.
   - Dining areas and table state machine (`available -> occupied -> cleaning -> available`, rejecting invalid jumps) with `occupied_since` tracking.
   - Reservations overlap rejection, capacity guard, customer phone normalization, confirmation, check-in (marking table occupied), and cancellation.
+
+## Phase 3 — POS & Orders (2026-12-16)
+
+- **Suites Added/Extended**: `PricingServiceTest`, `OrderLifecycleTest`, `PaymentAndInvoiceTest`.
+- **PHPUnit Result**: `48 tests, 1324 assertions` — PASS.
+- **Verified**:
+  - POS product catalog, variant/add-on selection, cart quantity controls, orders list/detail views, bilingual labels, and responsive/touch-oriented controls render through permission-protected routes.
+  - Order creation is idempotent; a second cashier cannot create a second active order for a dining table already locked by the first order.
+  - Inclusive/exclusive tax calculation, discounts, hold/resume, table moves, merge, cancellation controls, partial/mixed payments, refunds, split invoices, and payment idempotency remain covered.
+  - Receipts use the dedicated 80 mm print layout; original prints and permission-checked reprints are recorded. Both receipt and order-detail pages render from the persisted price/name snapshots.

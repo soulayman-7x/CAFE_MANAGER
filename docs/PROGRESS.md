@@ -24,8 +24,8 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Pricing/tax (2026-12-16)
 - [x] Orders lifecycle (2026-12-16)
 - [x] Payments (mixed/partial/split) (2026-12-16)
-- [ ] Invoices & printing
-- [ ] Concurrency tests
+- [x] POS interface, invoices & 80 mm printing (2026-12-16)
+- [x] Idempotency and dining-table contention tests (2026-12-16)
 
 ## Phase 4 — Kitchen & Bar
 - [ ] Stations & tickets

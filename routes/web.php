@@ -9,6 +9,8 @@ use App\Controllers\DashboardController;
 use App\Controllers\EmployeeController;
 use App\Controllers\LocaleController;
 use App\Controllers\MenuController;
+use App\Controllers\OrderController;
+use App\Controllers\POSController;
 use App\Controllers\ReservationController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
@@ -96,4 +98,12 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/reservations/{id:\d+}/checkin', [ReservationController::class, 'checkIn'])->middleware('csrf')->can('reservations.manage')->name('reservations.checkin');
     $r->post('/reservations/{id:\d+}/cancel', [ReservationController::class, 'cancel'])->middleware('csrf')->can('reservations.manage')->name('reservations.cancel');
     $r->post('/reservations/{id:\d+}/noshow', [ReservationController::class, 'noShow'])->middleware('csrf')->can('reservations.manage')->name('reservations.noshow');
+
+    $r->get('/pos', [POSController::class, 'index'])->can('pos.access')->name('pos.index');
+    $r->get('/orders', [OrderController::class, 'index'])->can('pos.access')->name('orders.index');
+    $r->get('/orders/{id:\d+}', [OrderController::class, 'show'])->can('pos.access')->name('orders.show');
+    $r->get('/orders/{id:\d+}/receipt', [OrderController::class, 'receipt'])->can('pos.access')->name('orders.receipt');
+    $r->post('/orders/{id:\d+}/complete', [OrderController::class, 'complete'])->middleware('csrf')->can('orders.edit')->name('orders.complete');
+    $r->post('/orders/{id:\d+}/cancel', [OrderController::class, 'cancel'])->middleware('csrf')->can('orders.cancel')->name('orders.cancel');
+    $r->post('/orders/{id:\d+}/refund', [OrderController::class, 'refund'])->middleware('csrf')->can('payments.refund')->name('orders.refund');
 });

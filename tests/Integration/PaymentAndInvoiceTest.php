@@ -15,6 +15,7 @@ use Core\Application;
 use Core\Exceptions\AuthorizationException;
 use Core\Exceptions\ValidationException;
 use Core\Migrator;
+use Core\Request;
 use Database\Seeders\CoreSeeder;
 use PDO;
 use PHPUnit\Framework\TestCase;
@@ -174,5 +175,27 @@ final class PaymentAndInvoiceTest extends TestCase
         $this->assertSame('paid', $final['payment_status']);
         $this->assertSame('25.00', $final['paid_amount']);
         $this->assertSame('0.00', $final['remaining']);
+    }
+
+    public function testAuthorizedPosOrderAndReceiptPagesRender(): void
+    {
+        $orderId = $this->orders->create('takeaway', null);
+        $this->orders->addItem($orderId, $this->capLargeId, '1.000');
+        $this->orders->confirm($orderId);
+
+        $pos = $this->app->handle(new Request('GET', '/pos'));
+        $this->assertSame(200, $pos->status());
+        $this->assertStringContainsString('id="pos-screen"', $pos->body());
+        $this->assertStringContainsString('js/pos.js', $pos->body());
+
+        $detail = $this->app->handle(new Request('GET', '/orders/' . $orderId));
+        $this->assertSame(200, $detail->status());
+        $this->assertStringContainsString('data-pos', $pos->body());
+        $snapshotName = $this->orders->getOrderDetail($orderId)['items'][0]['product_name_snapshot'];
+        $this->assertStringContainsString($snapshotName, $detail->body());
+
+        $receipt = $this->app->handle(new Request('GET', '/orders/' . $orderId . '/receipt'));
+        $this->assertSame(200, $receipt->status());
+        $this->assertStringContainsString($snapshotName, $receipt->body());
     }
 }

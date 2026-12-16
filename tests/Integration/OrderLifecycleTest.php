@@ -187,4 +187,23 @@ final class OrderLifecycleTest extends TestCase
         $this->expectException(AuthorizationException::class);
         $this->orders->cancel($orderId, 'Waiter attempting void');
     }
+
+    public function testSecondCashierCannotOpenAnAlreadyLockedDiningTable(): void
+    {
+        /** @var UserRepository $userRepo */
+        $userRepo = $this->app->make(UserRepository::class);
+        $firstCred = 'TableA_' . bin2hex(random_bytes(6));
+        $secondCred = 'TableB_' . bin2hex(random_bytes(6));
+        $userRepo->createUserWithRole($this->branchId, 'table_cashier_a', password_hash($firstCred, PASSWORD_BCRYPT), 'Cashier A', 'cashier', 'fr', false);
+        $userRepo->createUserWithRole($this->branchId, 'table_cashier_b', password_hash($secondCred, PASSWORD_BCRYPT), 'Cashier B', 'cashier', 'fr', false);
+
+        /** @var AuthService $authService */
+        $authService = $this->app->make(AuthService::class);
+        $authService->attemptLogin('table_cashier_a', $firstCred, '127.0.0.1', 'PHPUnit');
+        $this->orders->create('dine_in', $this->table1Id, null, null, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+
+        $authService->attemptLogin('table_cashier_b', $secondCred, '127.0.0.1', 'PHPUnit');
+        $this->expectException(ValidationException::class);
+        $this->orders->create('dine_in', $this->table1Id, null, null, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+    }
 }

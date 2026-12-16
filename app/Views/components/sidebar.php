@@ -10,6 +10,18 @@ $navItems = [
         'visible' => true,
     ],
     [
+        'label' => __('nav.pos'),
+        'href' => app_url('/pos'),
+        'active' => $currentPath === '/pos',
+        'visible' => auth()->can('pos.access'),
+    ],
+    [
+        'label' => __('nav.orders'),
+        'href' => app_url('/orders'),
+        'active' => str_starts_with($currentPath, '/orders'),
+        'visible' => auth()->can('pos.access'),
+    ],
+    [
         'label' => __('nav.tables'),
         'href' => app_url('/tables'),
         'active' => str_starts_with($currentPath, '/tables'),
