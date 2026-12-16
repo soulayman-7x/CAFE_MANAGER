@@ -17,7 +17,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 
 ## Phase 2 — Menu & Restaurant
 - [x] Categories/products/variants/add-ons (2026-12-16)
-- [ ] Tables & areas
+- [x] Tables & areas (2026-12-16)
 - [ ] Reservations
 
 ## Phase 3 — POS & Orders

@@ -11,6 +11,7 @@ use App\Controllers\LocaleController;
 use App\Controllers\MenuController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
+use App\Controllers\TableController;
 use App\Controllers\UserController;
 use Core\Request;
 use Core\Response;
@@ -82,4 +83,9 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/menu/addons/groups/store', [MenuController::class, 'storeAddonGroup'])->middleware('csrf')->can('menu.manage')->name('menu.addons.groups.store');
     $r->post('/menu/addons/items/store', [MenuController::class, 'storeAddon'])->middleware('csrf')->can('menu.manage')->name('menu.addons.items.store');
     $r->post('/menu/addons/groups/{id:\d+}/assign', [MenuController::class, 'assignAddonGroupItems'])->middleware('csrf')->can('menu.manage')->name('menu.addons.groups.assign');
+
+    $r->get('/tables', [TableController::class, 'index'])->can('tables.view')->name('tables.index');
+    $r->post('/tables/areas/store', [TableController::class, 'storeArea'])->middleware('csrf')->can('tables.manage')->name('tables.areas.store');
+    $r->post('/tables/store', [TableController::class, 'storeTable'])->middleware('csrf')->can('tables.manage')->name('tables.store');
+    $r->post('/tables/{id:\d+}/transition', [TableController::class, 'transition'])->middleware('csrf')->can('tables.view')->name('tables.transition');
 });
