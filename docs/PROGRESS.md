@@ -21,7 +21,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Reservations (2026-12-16)
 
 ## Phase 3 — POS & Orders
-- [ ] Pricing/tax
+- [x] Pricing/tax (2026-12-16)
 - [ ] Orders lifecycle
 - [ ] Payments (mixed/partial/split)
 - [ ] Invoices & printing
