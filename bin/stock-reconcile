@@ -1,0 +1,62 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Services\InventoryService;
+use Core\Application;
+use Core\Env;
+
+if (PHP_SAPI !== 'cli') {
+    fwrite(STDERR, "This script must run from the CLI.\n");
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+require $root . '/vendor/autoload.php';
+
+$envName = 'local';
+foreach (array_slice($argv, 1) as $arg) {
+    if (str_starts_with($arg, '--env=')) {
+        $envName = substr($arg, 6);
+    }
+}
+
+$isTest = in_array($envName, ['test', 'testing'], true);
+if ($isTest) {
+    putenv('APP_ENV=testing');
+    $_ENV['APP_ENV'] = 'testing';
+    if (is_file($root . '/.env.testing')) {
+        Env::load($root . '/.env.testing', true);
+    } else {
+        Env::load($root . '/.env');
+    }
+} else {
+    Env::load($root . '/.env');
+}
+
+$app = new Application($root);
+/** @var InventoryService $inventory */
+$inventory = $app->make(InventoryService::class);
+$mismatches = $inventory->reconcileAll();
+
+if ($mismatches === []) {
+    fwrite(STDOUT, "OK: all stock_balances match SUM(stock_movements.quantity).\n");
+    exit(0);
+}
+
+fwrite(STDERR, sprintf("MISMATCH: %d balance discrepancy(ies) detected:\n", count($mismatches)));
+foreach ($mismatches as $row) {
+    fwrite(
+        STDERR,
+        sprintf(
+            "  - item_id=%d sku=%s location_id=%d balance=%s movements_sum=%s\n",
+            $row['item_id'],
+            $row['sku'],
+            $row['location_id'],
+            $row['balance_quantity'],
+            $row['movements_sum']
+        )
+    );
+}
+exit(1);
