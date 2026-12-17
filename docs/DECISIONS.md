@@ -1,6 +1,7 @@
 # Decisions Log
 | Date | Decision | Reason | Affects |
 |---|---|---|---|
+| 2026-12-17 | Block PO over-receipts by default (`quantity_received <= quantity_ordered`) and defer `cash_sessions` linkage for cash supplier payments until Phase 7 | Prevents accidental over-receiving against PO lines; `cash_sessions` table is introduced in Phase 7 | `purchasing`, `cash_sessions` |
 | 2026-12-16 | Default stock deduction timing set to `on_confirm` (configurable in `settings`) | User confirmed recommended default for Phase 3/5 | `settings`, `orders`, `inventory` |
 | 2026-12-16 | Default negative stock policy set to `block` (configurable in `settings`) | User confirmed recommended default for Phase 3/5 | `settings`, `inventory` |
 | 2026-12-16 | Default tax mode set to `inclusive` TTC (configurable in `settings` and `tax_rates`) | User confirmed recommended default matching Moroccan café pricing | `settings`, `pricing`, `orders` |

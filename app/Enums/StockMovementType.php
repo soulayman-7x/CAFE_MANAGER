@@ -17,6 +17,7 @@ enum StockMovementType: string
     case TransferOut = 'transfer_out';
     case StocktakeIn = 'stocktake_in';
     case StocktakeOut = 'stocktake_out';
+    case PurchaseReturn = 'purchase_return';
     case Reversal = 'reversal';
 
     public function isInbound(): bool

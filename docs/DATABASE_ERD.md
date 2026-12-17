@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 5 — Core, Restaurant, Menu, POS, Kitchen/Bar, Inventory/Recipes, System**.
+> Maintained after every migration. Current scope: **Phase 6 — Core, Restaurant, Menu, POS, Kitchen/Bar, Inventory/Recipes, Purchasing/Suppliers, System**.
 
 ```mermaid
 erDiagram
@@ -92,6 +92,25 @@ erDiagram
     recipes ||--o{ recipe_items : "composed_of"
     inventory_items ||--o{ recipe_items : "consumes"
     recipes ||--o{ recipe_items : "sub_recipe"
+
+    branches ||--o{ suppliers : "sources_from"
+    branches ||--o{ purchase_orders : "orders"
+    branches ||--o{ goods_receipts : "receives"
+    branches ||--o{ supplier_invoices : "owes"
+    branches ||--o{ supplier_payments : "pays"
+    branches ||--o{ purchase_returns : "returns"
+    suppliers ||--o{ purchase_orders : "fulfills"
+    suppliers ||--o{ goods_receipts : "delivers"
+    suppliers ||--o{ supplier_invoices : "bills"
+    suppliers ||--o{ supplier_payments : "paid_by"
+    suppliers ||--o{ purchase_returns : "credited_for"
+    purchase_orders ||--o{ purchase_order_items : "lines"
+    purchase_orders ||--o{ goods_receipts : "received_via"
+    goods_receipts ||--o{ goods_receipt_items : "received_lines"
+    goods_receipt_items }o--o| stock_movements : "posts_ledger"
+    supplier_invoices ||--o{ supplier_payments : "settled_by"
+    purchase_returns ||--o{ purchase_return_items : "returned_lines"
+    purchase_return_items }o--o| stock_movements : "reverses_ledger"
 ```
 
 ## Notes
