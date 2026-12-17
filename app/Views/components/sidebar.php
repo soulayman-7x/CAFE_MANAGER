@@ -46,6 +46,18 @@ $navItems = [
         'visible' => auth()->can('menu.view'),
     ],
     [
+        'label' => __('nav.inventory'),
+        'href' => app_url('/inventory'),
+        'active' => str_starts_with($currentPath, '/inventory') || str_starts_with($currentPath, '/stocktakes'),
+        'visible' => auth()->can('inventory.view'),
+    ],
+    [
+        'label' => __('nav.recipes'),
+        'href' => app_url('/recipes'),
+        'active' => str_starts_with($currentPath, '/recipes'),
+        'visible' => auth()->can('recipes.manage'),
+    ],
+    [
         'label' => __('nav.employees'),
         'href' => app_url('/employees'),
         'active' => str_starts_with($currentPath, '/employees'),

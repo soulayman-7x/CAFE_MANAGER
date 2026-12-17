@@ -48,3 +48,15 @@
   - The state machine rejects invalid jumps and permits only `pending → preparing → ready → served`; it creates an order-ready notification and audit entries when applicable.
   - Cancelling a preparing item requires the dedicated permission and a reason; reopening requires its own permission and both actions are audited.
   - A station poll with the current version returns no tickets. The protected kitchen screen and JSON polling endpoint render correctly.
+
+## Phase 5 — Inventory & Recipes (2026-12-17)
+
+- **Suites Added**: `UnitConverterTest`, `InventoryLedgerTest`, `RecipeCostingAndSaleDeductionTest`, `StocktakeFlowTest`, `InventoryScreensTest`.
+- **PHPUnit Result**: `63 tests, 1775 assertions` — PASS.
+- **Verified**:
+  - Exact unit conversions (`kg<->g`, `l<->ml`, `unit`) via `bcmath` without floats; weighted average cost recalculation on receipts; FEFO batch consumption and reversal.
+  - Append-only `stock_movements` ledger with single-writer isolation in `InventoryRepository`/`InventoryService`; `php bin/stock-reconcile --env=test` passes with zero balance mismatches.
+  - Parallel two-process concurrency test competing for the last remaining unit under `block` policy ensures exact serialized locking (one succeeds, one blocked) without negative stock or double-deduction.
+  - Recipe explosion (Cappuccino M = 18 g coffee + 150 ml milk + 1 cup + almond milk add-on + direct 1:1 water), sub-recipe expansion with cycle rejection, immutable `order_items.cogs_snapshot` recorded in the sale transaction, and exact reversing `sale_reversal` entries on order cancellation.
+  - Physical stocktake snapshot, count entry, variance calculation, and approval posting `stocktake_in`/`stocktake_out` adjustments.
+  - Bilingual AR (RTL) / FR (LTR) inventory, movement ledger, recipe editor, and stocktake UI screens with RBAC denial checks.

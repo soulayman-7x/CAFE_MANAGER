@@ -7,6 +7,7 @@ use App\Controllers\AuthController;
 use App\Controllers\BranchController;
 use App\Controllers\DashboardController;
 use App\Controllers\EmployeeController;
+use App\Controllers\InventoryController;
 use App\Controllers\LocaleController;
 use App\Controllers\KitchenController;
 use App\Controllers\MenuController;
@@ -108,4 +109,29 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->post('/orders/{id:\d+}/complete', [OrderController::class, 'complete'])->middleware('csrf')->can('orders.edit')->name('orders.complete');
     $r->post('/orders/{id:\d+}/cancel', [OrderController::class, 'cancel'])->middleware('csrf')->can('orders.cancel')->name('orders.cancel');
     $r->post('/orders/{id:\d+}/refund', [OrderController::class, 'refund'])->middleware('csrf')->can('payments.refund')->name('orders.refund');
+
+    $r->get('/inventory', [InventoryController::class, 'index'])->can('inventory.view')->name('inventory.index');
+    $r->get('/inventory/items/create', [InventoryController::class, 'createItem'])->can('inventory.adjust')->name('inventory.items.create');
+    $r->post('/inventory/items/store', [InventoryController::class, 'storeItem'])->middleware('csrf')->can('inventory.adjust')->name('inventory.items.store');
+    $r->get('/inventory/items/{id:\d+}/edit', [InventoryController::class, 'editItem'])->can('inventory.adjust')->name('inventory.items.edit');
+    $r->post('/inventory/items/{id:\d+}/update', [InventoryController::class, 'updateItem'])->middleware('csrf')->can('inventory.adjust')->name('inventory.items.update');
+    $r->get('/inventory/movements', [InventoryController::class, 'movements'])->can('inventory.view')->name('inventory.movements');
+    $r->post('/inventory/receive', [InventoryController::class, 'receive'])->middleware('csrf')->can('inventory.adjust')->name('inventory.receive');
+    $r->post('/inventory/adjust', [InventoryController::class, 'adjust'])->middleware('csrf')->can('inventory.adjust')->name('inventory.adjust');
+    $r->post('/inventory/waste', [InventoryController::class, 'waste'])->middleware('csrf')->can('inventory.waste')->name('inventory.waste');
+    $r->post('/inventory/transfer', [InventoryController::class, 'transfer'])->middleware('csrf')->can('inventory.adjust')->name('inventory.transfer');
+    $r->post('/inventory/movements/{id:\d+}/reverse', [InventoryController::class, 'reverseMovement'])->middleware('csrf')->can('inventory.adjust')->name('inventory.movements.reverse');
+
+    $r->get('/recipes', [InventoryController::class, 'recipes'])->can('recipes.manage')->name('recipes.index');
+    $r->get('/recipes/create', [InventoryController::class, 'createRecipe'])->can('recipes.manage')->name('recipes.create');
+    $r->post('/recipes/store', [InventoryController::class, 'storeRecipe'])->middleware('csrf')->can('recipes.manage')->name('recipes.store');
+    $r->get('/recipes/{id:\d+}/edit', [InventoryController::class, 'editRecipe'])->can('recipes.manage')->name('recipes.edit');
+    $r->post('/recipes/{id:\d+}/update', [InventoryController::class, 'updateRecipe'])->middleware('csrf')->can('recipes.manage')->name('recipes.update');
+    $r->post('/recipes/direct-link', [InventoryController::class, 'linkDirectProduct'])->middleware('csrf')->can('recipes.manage')->name('recipes.direct_link');
+
+    $r->get('/stocktakes', [InventoryController::class, 'stocktakes'])->can('inventory.stocktake')->name('stocktakes.index');
+    $r->post('/stocktakes/start', [InventoryController::class, 'startStocktake'])->middleware('csrf')->can('inventory.stocktake')->name('stocktakes.start');
+    $r->get('/stocktakes/{id:\d+}', [InventoryController::class, 'showStocktake'])->can('inventory.stocktake')->name('stocktakes.show');
+    $r->post('/stocktakes/{id:\d+}/count', [InventoryController::class, 'saveStocktakeCounts'])->middleware('csrf')->can('inventory.stocktake')->name('stocktakes.count');
+    $r->post('/stocktakes/{id:\d+}/approve', [InventoryController::class, 'approveStocktake'])->middleware('csrf')->can('inventory.stocktake')->name('stocktakes.approve');
 });

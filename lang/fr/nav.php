@@ -11,6 +11,7 @@ return [
     'kitchen' => 'Cuisine & Bar',
     'menu' => 'Menu & Produits',
     'inventory' => 'Stock',
+    'recipes' => 'Recettes & Coûts',
     'purchasing' => 'Achats',
     'cash' => 'Caisse',
     'expenses' => 'Dépenses',

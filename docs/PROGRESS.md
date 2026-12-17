@@ -35,7 +35,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 ## Phase 5 — Inventory & Recipes
 - [x] Units/items/ledger (2026-12-17)
 - [x] Recipes & costing (2026-12-17)
-- [ ] Stocktake/waste/alerts
+- [x] Stocktake/waste/alerts (2026-12-17)
 
 ## Phase 6 — Purchasing
 - [ ] Suppliers & POs
