@@ -40,7 +40,7 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 ## Phase 6 — Purchasing
 - [x] Suppliers & POs (2026-12-17)
 - [x] Receipts (2026-12-17)
-- [ ] Supplier invoices/payments/returns
+- [x] Supplier invoices/payments/returns (2026-12-17)
 
 ## Phase 7 — Cash & Finance
 - [ ] Cash sessions

@@ -13,6 +13,7 @@ return [
     'inventory' => 'المخزون',
     'recipes' => 'الوصفات والتكاليف',
     'purchasing' => 'المشتريات',
+    'suppliers' => 'الموردون',
     'cash' => 'الصندوق',
     'expenses' => 'المصاريف',
     'customers' => 'الزبائن',

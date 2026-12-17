@@ -13,9 +13,11 @@ use App\Controllers\KitchenController;
 use App\Controllers\MenuController;
 use App\Controllers\OrderController;
 use App\Controllers\POSController;
+use App\Controllers\PurchaseController;
 use App\Controllers\ReservationController;
 use App\Controllers\RoleController;
 use App\Controllers\SettingsController;
+use App\Controllers\SupplierController;
 use App\Controllers\TableController;
 use App\Controllers\UserController;
 use Core\Request;
@@ -134,4 +136,26 @@ $router->group(['middleware' => ['auth']], static function (Router $r): void {
     $r->get('/stocktakes/{id:\d+}', [InventoryController::class, 'showStocktake'])->can('inventory.stocktake')->name('stocktakes.show');
     $r->post('/stocktakes/{id:\d+}/count', [InventoryController::class, 'saveStocktakeCounts'])->middleware('csrf')->can('inventory.stocktake')->name('stocktakes.count');
     $r->post('/stocktakes/{id:\d+}/approve', [InventoryController::class, 'approveStocktake'])->middleware('csrf')->can('inventory.stocktake')->name('stocktakes.approve');
+
+    $r->get('/suppliers', [SupplierController::class, 'index'])->can('purchasing.view')->name('suppliers.index');
+    $r->get('/suppliers/create', [SupplierController::class, 'create'])->can('suppliers.manage')->name('suppliers.create');
+    $r->post('/suppliers/store', [SupplierController::class, 'store'])->middleware('csrf')->can('suppliers.manage')->name('suppliers.store');
+    $r->get('/suppliers/{id:\d+}/edit', [SupplierController::class, 'edit'])->can('suppliers.manage')->name('suppliers.edit');
+    $r->post('/suppliers/{id:\d+}/update', [SupplierController::class, 'update'])->middleware('csrf')->can('suppliers.manage')->name('suppliers.update');
+    $r->get('/suppliers/prices', [SupplierController::class, 'prices'])->can('purchasing.view')->name('suppliers.prices');
+
+    $r->get('/purchases', [PurchaseController::class, 'index'])->can('purchasing.view')->name('purchases.index');
+    $r->get('/purchases/create', [PurchaseController::class, 'create'])->can('purchasing.create')->name('purchases.create');
+    $r->post('/purchases/store', [PurchaseController::class, 'store'])->middleware('csrf')->can('purchasing.create')->name('purchases.store');
+    $r->get('/purchases/{id:\d+}', [PurchaseController::class, 'show'])->can('purchasing.view')->name('purchases.show');
+    $r->post('/purchases/{id:\d+}/send', [PurchaseController::class, 'send'])->middleware('csrf')->can('purchasing.create')->name('purchases.send');
+    $r->post('/purchases/{id:\d+}/close', [PurchaseController::class, 'close'])->middleware('csrf')->can('purchasing.create')->name('purchases.close');
+    $r->post('/purchases/{id:\d+}/cancel', [PurchaseController::class, 'cancel'])->middleware('csrf')->can('purchasing.create')->name('purchases.cancel');
+    $r->post('/purchases/{id:\d+}/receive', [PurchaseController::class, 'receive'])->middleware('csrf')->can('purchasing.receive')->name('purchases.receive');
+    $r->post('/purchases/{id:\d+}/return', [PurchaseController::class, 'storeReturn'])->middleware('csrf')->can('purchasing.receive')->name('purchases.return');
+
+    $r->get('/purchases/invoices', [PurchaseController::class, 'invoices'])->can('purchasing.view')->name('purchases.invoices.index');
+    $r->post('/purchases/invoices/store', [PurchaseController::class, 'storeInvoice'])->middleware('csrf')->can('purchasing.create')->name('purchases.invoices.store');
+    $r->get('/purchases/invoices/{id:\d+}', [PurchaseController::class, 'showInvoice'])->can('purchasing.view')->name('purchases.invoices.show');
+    $r->post('/purchases/invoices/{id:\d+}/pay', [PurchaseController::class, 'payInvoice'])->middleware('csrf')->can('purchasing.pay')->name('purchases.invoices.pay');
 });

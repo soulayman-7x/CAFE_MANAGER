@@ -60,3 +60,13 @@
   - Recipe explosion (Cappuccino M = 18 g coffee + 150 ml milk + 1 cup + almond milk add-on + direct 1:1 water), sub-recipe expansion with cycle rejection, immutable `order_items.cogs_snapshot` recorded in the sale transaction, and exact reversing `sale_reversal` entries on order cancellation.
   - Physical stocktake snapshot, count entry, variance calculation, and approval posting `stocktake_in`/`stocktake_out` adjustments.
   - Bilingual AR (RTL) / FR (LTR) inventory, movement ledger, recipe editor, and stocktake UI screens with RBAC denial checks.
+
+## Phase 6 — Purchasing (2026-12-17)
+
+- **Suites Added**: `PurchasingFlowTest`, `PurchasingScreensTest`.
+- **PHPUnit Result**: `67 tests, 2068 assertions` — PASS.
+- **Verified**:
+  - Creating or sending a PO (`draft -> sent`) never alters stock; draft POs cannot be received directly; partial receipts update `partially_received -> received` while blocking over-receipts (`quantity_received > quantity_ordered`).
+  - Acceptance scenario: receiving 10 kg coffee @ 200.00 MAD/kg updates stock to `10000.000 g`, weighted cost to `0.2000 MAD/g`, and supplier debt to `2000.00 DH`; selling a drink deducts 18 g (`9982.000 g` remaining) with `cogs_snapshot = 3.60`.
+  - Supplier invoice payments enforce idempotency and reject overpayments exceeding remaining invoice balance; purchase returns deduct stock via `InventoryService::returnToSupplier` and credit supplier invoices.
+  - Supplier aging buckets, cheapest supplier price comparison across goods receipts, due-date invoice notifications, and bilingual AR (RTL) / FR (LTR) purchasing screens with RBAC denial checks.

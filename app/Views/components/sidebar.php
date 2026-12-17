@@ -58,6 +58,12 @@ $navItems = [
         'visible' => auth()->can('recipes.manage'),
     ],
     [
+        'label' => __('nav.purchasing'),
+        'href' => app_url('/purchases'),
+        'active' => str_starts_with($currentPath, '/purchases') || str_starts_with($currentPath, '/suppliers'),
+        'visible' => auth()->can('purchasing.view') || auth()->can('suppliers.manage'),
+    ],
+    [
         'label' => __('nav.employees'),
         'href' => app_url('/employees'),
         'active' => str_starts_with($currentPath, '/employees'),

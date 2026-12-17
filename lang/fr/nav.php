@@ -13,6 +13,7 @@ return [
     'inventory' => 'Stock',
     'recipes' => 'Recettes & Coûts',
     'purchasing' => 'Achats',
+    'suppliers' => 'Fournisseurs',
     'cash' => 'Caisse',
     'expenses' => 'Dépenses',
     'customers' => 'Clients',
