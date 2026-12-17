@@ -445,6 +445,54 @@ final class InventoryService
     }
 
     /**
+     * Purchase goods receipt entry called inside PurchasingService transaction.
+     *
+     * @param array<string, mixed> $options
+     * @return array{movement_id: int, batch_id: int|null, base_quantity: string, new_balance: string, weighted_cost: string}
+     */
+    public function receiveFromPurchase(
+        int $itemId,
+        ?int $locationId,
+        string $quantity,
+        int $unitId,
+        string $unitCostPerInputUnit,
+        int $goodsReceiptItemId,
+        int $userId,
+        array $options = [],
+    ): array {
+        $options['movement_type'] = StockMovementType::Receive->value;
+        $options['reference_type'] = 'goods_receipt_item';
+        $options['reference_id'] = $goodsReceiptItemId;
+        $options['user_id'] = $userId;
+
+        return $this->recordIncoming($itemId, $locationId, $quantity, $unitId, $unitCostPerInputUnit, $options);
+    }
+
+    /**
+     * Return purchased stock to supplier called inside PurchasingService transaction.
+     *
+     * @param array<string, mixed> $options
+     * @return array{movement_ids: array<int, int>, base_quantity: string, total_cost: string, new_balance: string, warning: bool}
+     */
+    public function returnToSupplier(
+        int $itemId,
+        ?int $locationId,
+        string $quantity,
+        int $unitId,
+        int $purchaseReturnId,
+        int $userId,
+        string $reason,
+        array $options = [],
+    ): array {
+        $options['reason'] = $reason;
+        $options['reference_type'] = 'purchase_return';
+        $options['reference_id'] = $purchaseReturnId;
+        $options['user_id'] = $userId;
+
+        return $this->recordOutgoing($itemId, $locationId, $quantity, $unitId, StockMovementType::PurchaseReturn->value, $options);
+    }
+
+    /**
      * Internal sale deduction used by OrderService/PaymentService inside the sale transaction.
      *
      * @param array<string, mixed> $options
