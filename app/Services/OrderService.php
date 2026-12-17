@@ -7,9 +7,11 @@ namespace App\Services;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentStatus;
+use App\Enums\StockMovementType;
 use App\Enums\TableStatus;
 use App\Helpers\Money;
 use App\Repositories\BranchRepository;
+use App\Repositories\InventoryRepository;
 use App\Repositories\MenuRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\SequenceRepository;
@@ -35,6 +37,9 @@ final class OrderService
         private readonly SequenceRepository $sequences,
         private readonly PricingService $pricing,
         private readonly KitchenService $kitchen,
+        private readonly RecipeService $recipes,
+        private readonly InventoryService $inventoryService,
+        private readonly InventoryRepository $inventoryRepo,
         private readonly UserRepository $users,
         private readonly AuditService $audit,
         private readonly Auth $auth,
@@ -640,6 +645,9 @@ final class OrderService
             }
 
             $this->recalculateOrderLocked($order);
+            if ($this->settings->getValue('stock_deduction_timing', 'on_confirm') === 'on_confirm') {
+                $this->deductStockForOrderLocked($order, $items, $ipAddress, $userAgent);
+            }
             $this->kitchen->createTicketsForConfirmedOrder($order, $items, $ipAddress, $userAgent);
             $now = gmdate('Y-m-d H:i:s');
             $this->orders->updateOrderStatus($orderId, OrderStatus::Confirmed->value, $now, null);
@@ -736,6 +744,18 @@ final class OrderService
             }
 
             $this->orders->markPendingItemsCancelled($orderId);
+            $cancelledItems = $this->orders->itemsWithAddons($orderId);
+            foreach ($cancelledItems as $cancelledItem) {
+                $this->inventoryService->reverseByReference(
+                    'order_item',
+                    (int) $cancelledItem['id'],
+                    'Order ' . $order['order_number'] . ' cancelled: ' . $cleanReason,
+                    $userId,
+                    StockMovementType::SaleReversal->value,
+                    $ipAddress,
+                    $userAgent
+                );
+            }
             $this->orders->updateOrderStatus($orderId, OrderStatus::Cancelled->value);
             $this->orders->recordCancellation($orderId, $userId, $approverId, $wasPaid, $cleanReason);
             $this->orders->recordStatusHistory($orderId, $userId, (string) $order['status'], OrderStatus::Cancelled->value, $cleanReason);
@@ -847,6 +867,84 @@ final class OrderService
             $calc['total'],
             $approvedBy
         );
+    }
+
+    /**
+     * Deduct inventory for an order if not already deducted (called when stock_deduction_timing = 'on_payment').
+     */
+    public function deductStockForOrderIfNotDeducted(int $orderId, string $ipAddress = '127.0.0.1', string $userAgent = ''): void
+    {
+        $this->db->transaction(function () use ($orderId, $ipAddress, $userAgent): void {
+            $order = $this->orders->findById($orderId, true);
+            if ($order === null) {
+                return;
+            }
+            $items = $this->orders->itemsWithAddons($orderId);
+            if ($items === []) {
+                return;
+            }
+            $this->deductStockForOrderLocked($order, $items, $ipAddress, $userAgent);
+        });
+    }
+
+    /**
+     * @param array<string, mixed> $order
+     * @param list<array<string, mixed>> $items
+     */
+    private function deductStockForOrderLocked(array $order, array $items, string $ipAddress, string $userAgent): void
+    {
+        $userId = $this->auth->id() ?? (int) ($order['user_id'] ?? 1);
+        $orderNumber = (string) ($order['order_number'] ?? $order['id']);
+
+        foreach ($items as $item) {
+            if (($item['status'] ?? '') === 'cancelled') {
+                continue;
+            }
+
+            $itemId = (int) $item['id'];
+            if ($this->inventoryRepo->movementsByReference('order_item', $itemId, StockMovementType::SaleDeduction->value) !== []) {
+                continue;
+            }
+
+            $addonIds = array_map(
+                static fn (array $a): int => (int) $a['addon_id'],
+                $item['addons'] ?? []
+            );
+
+            $requirements = $this->recipes->explodeOrderItemRequirements(
+                (int) $item['product_id'],
+                (int) $item['variant_id'],
+                $addonIds,
+                (string) $item['quantity']
+            );
+
+            if ($requirements === []) {
+                continue;
+            }
+
+            $lineCogs = '0.00';
+            foreach ($requirements as $invItemId => $baseQty) {
+                if (!Money::isPositive($baseQty, 3)) {
+                    continue;
+                }
+                $deduction = $this->inventoryService->consumeForSale(
+                    (int) $invItemId,
+                    $baseQty,
+                    $itemId,
+                    $userId,
+                    null,
+                    'Order ' . $orderNumber,
+                    $ipAddress,
+                    $userAgent
+                );
+                $lineCogs = Money::add($lineCogs, $deduction['total_cost'], 2);
+            }
+
+            $unitCost = Money::isPositive((string) $item['quantity'], 3)
+                ? Money::div($lineCogs, (string) $item['quantity'], 4)
+                : '0.0000';
+            $this->orders->updateOrderItemCogs($itemId, $lineCogs, $unitCost);
+        }
     }
 
     private function userHasPermission(int $userId, string $permissionKey): bool

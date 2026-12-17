@@ -12,6 +12,7 @@ use App\Repositories\BranchRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\PaymentRepository;
 use App\Repositories\SequenceRepository;
+use App\Repositories\SettingRepository;
 use Core\Auth;
 use Core\Database;
 use Core\Exceptions\ValidationException;
@@ -25,6 +26,8 @@ final class PaymentService
         private readonly PaymentRepository $payments,
         private readonly BranchRepository $branches,
         private readonly SequenceRepository $sequences,
+        private readonly SettingRepository $settings,
+        private readonly OrderService $orderService,
         private readonly AuditService $audit,
         private readonly Auth $auth,
     ) {
@@ -116,6 +119,11 @@ final class PaymentService
                 $newNetPaid = $this->payments->sumNetPaidByOrder($orderId);
                 $paymentStatus = $this->derivePaymentStatus($newNetPaid, $orderTotal, true);
                 $this->orders->updateOrderPaymentState($orderId, $paymentStatus, $newNetPaid);
+
+                if ($paymentStatus === PaymentStatus::Paid->value
+                    && $this->settings->getValue('stock_deduction_timing', 'on_confirm') === 'on_payment') {
+                    $this->orderService->deductStockForOrderIfNotDeducted($orderId, $ipAddress, $userAgent);
+                }
 
                 // Update invoice paid amount
                 $inv = $this->payments->findInvoiceById($targetInvoiceId, true);

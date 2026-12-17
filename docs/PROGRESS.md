@@ -33,8 +33,8 @@ Tick items in the SAME commit as the work. Format: `- [x] item (YYYY-MM-DD)`.
 - [x] Cursor-based polling, ready notifications & tests (2026-12-16)
 
 ## Phase 5 — Inventory & Recipes
-- [ ] Units/items/ledger
-- [ ] Recipes & costing
+- [x] Units/items/ledger (2026-12-17)
+- [x] Recipes & costing (2026-12-17)
 - [ ] Stocktake/waste/alerts
 
 ## Phase 6 — Purchasing

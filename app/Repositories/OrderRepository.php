@@ -134,7 +134,7 @@ final class OrderRepository
     {
         $items = $this->db->fetchAll(
             'SELECT id, order_id, product_id, variant_id, product_name_snapshot, variant_name_snapshot,
-                    station_type_snapshot, quantity, unit_price, unit_cost, discount, tax_rate,
+                    station_type_snapshot, quantity, unit_price, unit_cost, cogs_snapshot, discount, tax_rate,
                     tax_mode, tax_amount, total, notes, status
              FROM order_items
              WHERE order_id = :order_id
@@ -291,6 +291,19 @@ final class OrderRepository
                 'id' => $itemId,
                 'tax_amount' => $taxAmount,
                 'total' => $total,
+                'updated_at' => gmdate('Y-m-d H:i:s'),
+            ]
+        );
+    }
+
+    public function updateOrderItemCogs(int $itemId, string $cogsSnapshot, string $unitCost): void
+    {
+        $this->db->execute(
+            'UPDATE order_items SET cogs_snapshot = :cogs, unit_cost = :unit_cost, updated_at = :updated_at WHERE id = :id',
+            [
+                'id' => $itemId,
+                'cogs' => $cogsSnapshot,
+                'unit_cost' => $unitCost,
                 'updated_at' => gmdate('Y-m-d H:i:s'),
             ]
         );
