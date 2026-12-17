@@ -199,5 +199,75 @@ final class CoreSeeder
                 ]);
             }
         }
+
+        // 7. Default units, unit conversions, and default stock location (Phase 5 tables).
+        $hasUnits = $pdo->query("SHOW TABLES LIKE 'units'")->fetchColumn();
+        if ($hasUnits !== false) {
+            $unitStmt = $pdo->prepare(
+                'INSERT IGNORE INTO units (code, name_ar, name_fr, symbol, unit_type, is_base, created_at, updated_at)
+                 VALUES (:code, :name_ar, :name_fr, :symbol, :unit_type, :is_base, :created_at, :updated_at)'
+            );
+            foreach ([
+                ['g', 'غرام', 'Gramme', 'g', 'weight', 1],
+                ['kg', 'كيلوغرام', 'Kilogramme', 'kg', 'weight', 0],
+                ['ml', 'ملليلتر', 'Millilitre', 'ml', 'volume', 1],
+                ['l', 'لتر', 'Litre', 'L', 'volume', 0],
+                ['unit', 'وحدة / قطعة', 'Unité / Pièce', 'u', 'count', 1],
+            ] as [$code, $ar, $fr, $sym, $type, $isBase]) {
+                $unitStmt->execute([
+                    'code' => $code,
+                    'name_ar' => $ar,
+                    'name_fr' => $fr,
+                    'symbol' => $sym,
+                    'unit_type' => $type,
+                    'is_base' => $isBase,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            $unitIds = [];
+            foreach ($pdo->query('SELECT id, code FROM units')->fetchAll(PDO::FETCH_ASSOC) as $u) {
+                $unitIds[(string) $u['code']] = (int) $u['id'];
+            }
+
+            $convStmt = $pdo->prepare(
+                'INSERT IGNORE INTO unit_conversions (from_unit_id, to_unit_id, factor, created_at, updated_at)
+                 VALUES (:from_id, :to_id, :factor, :created_at, :updated_at)'
+            );
+            foreach ([
+                ['kg', 'g', '1000.000000'],
+                ['g', 'kg', '0.001000'],
+                ['l', 'ml', '1000.000000'],
+                ['ml', 'l', '0.001000'],
+            ] as [$fromCode, $toCode, $factor]) {
+                if (isset($unitIds[$fromCode], $unitIds[$toCode])) {
+                    $convStmt->execute([
+                        'from_id' => $unitIds[$fromCode],
+                        'to_id' => $unitIds[$toCode],
+                        'factor' => $factor,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+            }
+        }
+
+        $hasStockLocations = $pdo->query("SHOW TABLES LIKE 'stock_locations'")->fetchColumn();
+        if ($hasStockLocations !== false) {
+            $locStmt = $pdo->prepare(
+                'INSERT IGNORE INTO stock_locations (branch_id, code, name_ar, name_fr, is_default, is_active, created_at, updated_at)
+                 SELECT id, :code, :name_ar, :name_fr, 1, 1, :created_at, :updated_at
+                 FROM branches WHERE code = :branch_code LIMIT 1'
+            );
+            $locStmt->execute([
+                'code' => 'MAIN_STORE',
+                'name_ar' => 'المخزن الرئيسي',
+                'name_fr' => 'Magasin Principal',
+                'created_at' => $now,
+                'updated_at' => $now,
+                'branch_code' => 'MAIN',
+            ]);
+        }
     }
 }

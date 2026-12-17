@@ -66,6 +66,17 @@ final class BaseSchemaTest extends TestCase
             'kitchen_versions',
             'kitchen_tickets',
             'kitchen_ticket_items',
+            'units',
+            'unit_conversions',
+            'inventory_items',
+            'stock_locations',
+            'stock_balances',
+            'inventory_batches',
+            'stock_movements',
+            'stocktakes',
+            'stocktake_items',
+            'recipes',
+            'recipe_items',
         ];
 
         $actualTables = $this->pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);

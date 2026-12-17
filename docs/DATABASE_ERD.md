@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram (ERD)
 
-> Maintained after every migration. Current scope: **Phase 4 — Core, Restaurant, Menu, POS, Kitchen/Bar, System**.
+> Maintained after every migration. Current scope: **Phase 5 — Core, Restaurant, Menu, POS, Kitchen/Bar, Inventory/Recipes, System**.
 
 ```mermaid
 erDiagram
@@ -62,6 +62,36 @@ erDiagram
 
     users ||--o{ audit_logs : "performs"
     users ||--o{ notifications : "receives"
+
+    units ||--o{ unit_conversions : "from_unit"
+    units ||--o{ unit_conversions : "to_unit"
+    units ||--o{ inventory_items : "base_unit"
+    units ||--o{ recipes : "yield_unit"
+    units ||--o{ recipe_items : "measured_in"
+
+    branches ||--o{ inventory_items : "catalogs"
+    branches ||--o{ stock_locations : "stores_in"
+    branches ||--o{ stock_movements : "logs"
+    branches ||--o{ stocktakes : "counts"
+
+    inventory_items ||--o{ stock_balances : "cached_at"
+    stock_locations ||--o{ stock_balances : "holds"
+    inventory_items ||--o{ inventory_batches : "tracked_in"
+    stock_locations ||--o{ inventory_batches : "stored_in"
+    inventory_items ||--o{ stock_movements : "ledger"
+    stock_locations ||--o{ stock_movements : "at"
+    inventory_batches ||--o{ stock_movements : "lot"
+    stock_movements ||--o{ stock_movements : "reverses"
+
+    stocktakes ||--o{ stocktake_items : "contains"
+    inventory_items ||--o{ stocktake_items : "counted_as"
+
+    products ||--o{ recipes : "prepared_by"
+    product_variants ||--o| recipes : "variant_recipe"
+    addons ||--o| recipes : "addon_recipe"
+    recipes ||--o{ recipe_items : "composed_of"
+    inventory_items ||--o{ recipe_items : "consumes"
+    recipes ||--o{ recipe_items : "sub_recipe"
 ```
 
 ## Notes
